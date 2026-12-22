@@ -7,6 +7,8 @@ import { isRateLimited } from '../../lib/rate-limit';
 export const prerender = false;
 
 const MAX_BODY_BYTES = 50_000;
+const MIN_FILL_MS = 3_000;
+const MAX_LINKS = 3;
 
 const ContactInput = z.object({
   // The name ends up in a subject line: no line breaks.
@@ -53,9 +55,20 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
   // Honeypot filled in: answer as if it worked, send nothing.
   if (form.get('website')) return succeed();
 
+  // Nobody writes a message in under three seconds. Said out loud, so a real person can retry.
+  const elapsed = form.get('elapsed');
+  if (elapsed && Number(elapsed) < MIN_FILL_MS) {
+    return fail(400, 'Envoi trop rapide. Attendez quelques secondes, puis réessayez.');
+  }
+
   const parsed = ContactInput.safeParse(Object.fromEntries(form));
   if (!parsed.success) {
     return fail(400, parsed.error.issues[0]?.message ?? 'Le formulaire est incomplet.');
+  }
+
+  const links = parsed.data.message.match(/https?:\/\//gi)?.length ?? 0;
+  if (links > MAX_LINKS) {
+    return fail(400, `Le message contient trop de liens (${MAX_LINKS} au maximum).`);
   }
 
   if (isRateLimited(clientAddress)) {

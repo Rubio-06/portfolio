@@ -38,6 +38,8 @@ import { SITE } from '../lib/site';
       <label for="website">Ne pas remplir</label>
       <input id="website" name="website" tabindex="-1" autocomplete="off" />
     </div>
+    {/* Time spent on the form, in ms. Stays empty without JavaScript. */}
+    <input id="elapsed" name="elapsed" type="hidden" />
     <p class="meta">
       Votre nom, votre adresse et votre message servent uniquement à vous répondre. Vous recevrez
       une confirmation par e-mail.
@@ -53,10 +55,13 @@ import { SITE } from '../lib/site';
   const form = document.querySelector<HTMLFormElement>('#contact');
   const status = document.querySelector<HTMLElement>('#status');
   const button = form?.querySelector('button');
+  const elapsed = document.querySelector<HTMLInputElement>('#elapsed');
+  const openedAt = performance.now();
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!status || !button) return;
+    if (elapsed) elapsed.value = String(Math.round(performance.now() - openedAt));
     button.disabled = true;
     status.dataset['state'] = 'pending';
     status.textContent = 'Envoi en cours…';
