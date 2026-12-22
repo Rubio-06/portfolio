@@ -825,6 +825,27 @@ const sketches = {
       ),
     );
   },
+  // A view of the 3D model, held in a drawn frame.
+  shiro(g) {
+    g.body += `<image href="asset:${PICTURE}" x="40" y="24" width="320" height="212" preserveAspectRatio="xMidYMid slice"/>`;
+    g.rect(40, 24, 320, 212, null, { strokeWidth: 2 });
+    const cursor = () =>
+      g.poly(
+        [
+          [276, 122],
+          [276, 154],
+          [284, 146],
+          [291, 160],
+          [297, 157],
+          [291, 143],
+          [302, 143],
+          [276, 122],
+        ],
+        'var(--sail)',
+        { strokeWidth: 1.4, roughness: 0.4 },
+      );
+    play(g, 'point', 0, cursor, '276 122');
+  },
   portfolio(g) {
     window_(g);
     play(g, 'write', 0, () => {
@@ -888,6 +909,8 @@ const sketches = {
       g.line([x, y, x + 26, y], { strokeWidth: 1.2 });
   },
 };
+
+const PICTURE = 'drawings/shiro.webp';
 
 const window_ = (g) => {
   g.rect(36, 28, 328, 204, 'var(--card)', { strokeWidth: 1.7 });
@@ -1123,6 +1146,9 @@ const token = (name, theme) => {
 };
 const paint = (svg, theme) => svg.replace(/var\(--([\w-]+)\)/g, (_, name) => token(name, theme));
 
+const dataUri = async (path) =>
+  `data:image/webp;base64,${await readFile(`public/assets/${path}`, 'base64')}`;
+
 await mkdir('src/drawings', { recursive: true });
 await mkdir('public/assets/drawings', { recursive: true });
 await writeFile('src/drawings/landscape.svg', `${landscape()}\n`);
@@ -1133,8 +1159,12 @@ for (const [name, draw] of Object.entries(sketches)) {
   draw(g);
   const svg = g.svg('0 0 400 260', ' width="400" height="260"');
   await writeFile(`src/drawings/${name}.svg`, `${svg}\n`);
+  // An image file cannot load another one: the picture is written into it.
+  const alone = svg.includes('asset:')
+    ? svg.replace(`asset:${PICTURE}`, await dataUri(PICTURE))
+    : svg;
   for (const theme of ['light', 'dark'])
-    await writeFile(`public/assets/drawings/${name}-${theme}.svg`, `${paint(svg, theme)}\n`);
+    await writeFile(`public/assets/drawings/${name}-${theme}.svg`, `${paint(alone, theme)}\n`);
 }
 for (const [name, draw] of Object.entries(scenes)) {
   seed = 201 + name.length;

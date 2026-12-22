@@ -28,6 +28,7 @@ export const SKETCHES = [
   'showcase',
   'shop',
   'cms',
+  'shiro',
   'article',
 ] as const;
 export const LEVELS = ['notions', 'basics', 'regular', 'confident'] as const;
@@ -57,9 +58,10 @@ const projects = defineCollection({
     sketch: z.enum(SKETCHES),
     skills: z.array(z.string()).min(1),
     setting,
-    access: z.enum(['public', 'private']),
+    /** Left out when the project has no code. */
+    access: z.enum(['public', 'private']).optional(),
     status: z.enum(['soon', 'progress', 'online']),
-    year: z.number(),
+    year: z.number().optional(),
     site: z.url().optional(),
     repo: z.url().optional(),
     /** Shows the KitsunIT logo in place of the title. */

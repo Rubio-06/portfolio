@@ -5,7 +5,7 @@ import ProjectTitle from '../components/ProjectTitle.astro';
 import LiveSketch from '../components/LiveSketch.astro';
 import Tile from '../components/Tile.astro';
 import Layout from '../layouts/Layout.astro';
-import { getSkills, skillName, slug, type Project } from '../lib/content';
+import { getSkills, projectFacts, skillName, slug, type Project } from '../lib/content';
 import { t, url, type Lang } from '../lib/i18n';
 import { SITE } from '../lib/site';
 
@@ -48,9 +48,7 @@ const jsonLd = {
         <div class="body">
           <ProjectTitle project={project} as="h1" logoWidth={360} />
           <p class="lead">{data.intro ?? data.description}</p>
-          <p class="muted small">
-            {ui.settings[data.setting]}, {ui.access[data.access]}, {data.year}
-          </p>
+          <p class="muted small">{projectFacts(project, lang)}</p>
           <div class="actions">
             {data.site && (
               <External class="button" href={data.site} lang={lang}>

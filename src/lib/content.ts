@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { FAMILIES } from '../content.config';
-import { LANGS, type Lang } from './i18n';
+import { LANGS, t, type Lang } from './i18n';
 
 /** Entries live in a folder per language: "fr/kitsunit" becomes the slug "kitsunit". */
 export const slug = (entry: { id: string }): string => entry.id.replace(/^(fr|en)\//, '');
@@ -27,6 +27,14 @@ export const getProjects = async (lang: Lang): Promise<Project[]> => {
     if (unknown.length > 0) throw new Error(`${id}: unknown skills ${unknown.join(', ')}`);
   }
   return projects.sort((a, b) => a.data.order - b.data.order);
+};
+
+/** "Personnel, code public, 2026", with what is known of the project. */
+export const projectFacts = ({ data }: Project, lang: Lang): string => {
+  const ui = t(lang);
+  return [ui.settings[data.setting], data.access && ui.access[data.access], data.year]
+    .filter(Boolean)
+    .join(', ');
 };
 
 /** A project without text has no page of its own. */

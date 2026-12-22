@@ -6,7 +6,7 @@ import ProjectActions from '../components/ProjectActions.astro';
 import ProjectTitle from '../components/ProjectTitle.astro';
 import SkillTags from '../components/SkillTags.astro';
 import Layout from '../layouts/Layout.astro';
-import { getProjects, getSkills, skillName, slug } from '../lib/content';
+import { getProjects, getSkills, projectFacts, skillName, slug } from '../lib/content';
 import { t, type Lang } from '../lib/i18n';
 import { KITSUNIT } from '../lib/site';
 
@@ -20,7 +20,7 @@ const used = new Set(projects.flatMap(({ data }) => data.skills));
 const tags = (await getSkills())
   .filter(({ id }) => used.has(id))
   .map((skill) => ({ value: skill.id, label: skillName(skill, lang) }));
-const years = [...new Set(projects.map(({ data }) => data.year))].sort((a, b) => b - a);
+const years = [...new Set(projects.flatMap(({ data }) => data.year ?? []))].sort((a, b) => b - a);
 const settings = [...new Set(projects.map(({ data }) => data.setting))];
 ---
 
@@ -81,10 +81,7 @@ const settings = [...new Set(projects.map(({ data }) => data.setting))];
               <ProjectTitle project={project} as="h2" logoWidth={170} />
               <p>{project.data.description}</p>
               <SkillTags skills={project.data.skills} lang={lang} />
-              <p class="muted small">
-                {ui.settings[project.data.setting]}, {ui.access[project.data.access]},{' '}
-                {project.data.year}
-              </p>
+              <p class="muted small">{projectFacts(project, lang)}</p>
               <ProjectActions project={project} lang={lang} />
             </div>
           </article>
