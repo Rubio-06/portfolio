@@ -166,7 +166,8 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
     'wheel',
     (event) => {
       const inside = event.target instanceof Node && scroll?.contains(event.target);
-      if (!inside || scroll.scrollHeight <= scroll.clientHeight) event.preventDefault();
+      const scrollable = scroll && scroll.scrollHeight > scroll.clientHeight;
+      if (!inside || !scrollable) event.preventDefault();
     },
     { passive: false, signal },
   );
