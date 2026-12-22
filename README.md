@@ -32,6 +32,8 @@ Pour un projet ou un article, copier `_modele.md` sous un autre nom : le nom du 
 
 Voir [docs/deploiement.md](docs/deploiement.md) pour Coolify, Resend et le DNS.
 
-## Licence
+## Droits
 
-Le code est sous [licence MIT](LICENSE) : il peut être réutilisé librement, en gardant la mention de copyright. Les contenus personnels (textes de présentation, parcours, projets et articles, dans `src/content/` et `src/pages/`) restent la propriété de Rubio Abela. Merci de les remplacer par les vôtres.
+© 2026 Rubio Abela. Tous droits réservés.
+
+Le code est public pour être lu, pas pour être repris : aucune licence de réutilisation n'est accordée. Pour toute demande, écrire à contact@rubio-abela.fr.
