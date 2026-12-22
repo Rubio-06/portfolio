@@ -1,9 +1,12 @@
 // Generates every hand-drawn asset of the site. Run "pnpm draw" after a change, then commit the result.
 // - src/drawings/*.svg: inlined in the pages, coloured by the CSS variables of the theme.
 // - public/assets/drawings/*.svg: same sketches as image files, one per theme.
+// - public/assets/mail/*.png: pictures of the e-mails, which cannot show SVG.
 // - src/styles/sketch.css: outlines of boxes, buttons and tiles, as CSS variables.
+import { Buffer } from 'node:buffer';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import rough from 'roughjs/bundled/rough.cjs.js';
+import sharp from 'sharp';
 
 const generator = rough.generator();
 let seed = 1;
@@ -1107,6 +1110,43 @@ const scenes = {
   },
 };
 
+/** A letter coming out of its envelope, for the e-mail of a new message. */
+const letter = (g) => {
+  const w = { strokeWidth: 1.7 };
+  g.poly(
+    [
+      [104, 134],
+      [200, 72],
+      [296, 134],
+      [104, 134],
+    ],
+    'var(--hill-1)',
+    w,
+  );
+  g.rect(128, 38, 144, 150, 'var(--sail)', w);
+  g.line([146, 64, 214, 64], { strokeWidth: 3.5 });
+  [252, 244, 254, 226].forEach((x, i) =>
+    g.line([146, 84 + i * 16, x, 84 + i * 16], { strokeWidth: 1.3 }, 'var(--stroke)'),
+  );
+  g.poly(
+    [
+      [104, 134],
+      [200, 196],
+      [296, 134],
+      [296, 234],
+      [104, 234],
+      [104, 134],
+    ],
+    'var(--card)',
+    w,
+  );
+  g.line([104, 234, 172, 179], { strokeWidth: 1.3 }, 'var(--stroke)');
+  g.line([296, 234, 228, 179], { strokeWidth: 1.3 }, 'var(--stroke)');
+  g.circle(274, 44, 30, { strokeWidth: 1.7 }, undefined, 'var(--star)');
+  g.line([274, 36, 274, 46], { strokeWidth: 2.8, roughness: 0.3 });
+  g.line([274, 52, 274, 52.5], { strokeWidth: 3, roughness: 0.2 });
+};
+
 /* CSS outlines ----------------------------------------------------------- */
 
 const uri = (svg) =>
@@ -1231,6 +1271,56 @@ for (const [name, draw] of Object.entries(scenes)) {
     `${g.svg('0 0 400 260', ' width="400" height="260"')}\n`,
   );
 }
+
+await mkdir('public/assets/mail', { recursive: true });
+/** Opaque pictures, twice their size on screen: some mail apps darken what is behind them. */
+const picture = async (name, svg, background, width) =>
+  sharp(Buffer.from(paint(svg, 'light')), { density: 288 })
+    .resize({ width })
+    .flatten({ background: token(background, 'light') })
+    .png({ palette: true, colours: 128 })
+    .toFile(`public/assets/mail/${name}.png`);
+for (const [name, draw] of Object.entries({ sent: scenes.sent, letter })) {
+  seed = 201 + name.length;
+  const g = new Drawing();
+  draw(g);
+  await picture(name, g.svg('30 20 340 226', ' width="340" height="226"'), 'card', 680);
+}
+await picture(
+  'crest',
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 90" width="1440" height="90"><path fill="var(--foot)" d="${polygon([...crest, [1450, 91], [-10, 91]])}"/></svg>`,
+  'bg',
+  1200,
+);
+
+/**
+ * Mail apps cannot load the font of the site: the titles of the e-mails are pictures too.
+ * The font is the bold Latin part of Shantell Sans (SIL Open Font License), as a TTF for sharp.
+ */
+const titles = {
+  'title-new': ['Nouveau message', 'ink', 'card', 25],
+  'title-fr': ['Message bien reçu', 'ink', 'card', 25],
+  'title-en': ['Message received', 'ink', 'card', 25],
+  brand: ['Rubio Abela', 'ink', 'bg', 18],
+  'brand-foot': ['Rubio Abela', 'foot-text', 'foot', 16],
+};
+const sizes = {};
+for (const [name, [words, color, background, size]] of Object.entries(titles)) {
+  const { width, height } = await sharp({
+    text: {
+      text: `<span foreground="${token(color, 'light')}">${words}</span>`,
+      font: `Shantell Mail ${size}`,
+      fontfile: 'scripts/fonts/shantell-sans-bold.ttf',
+      dpi: 192,
+      rgba: true,
+    },
+  })
+    .flatten({ background: token(background, 'light') })
+    .png({ palette: true })
+    .toFile(`public/assets/mail/${name}.png`);
+  sizes[name] = [Math.round(width / 2), Math.round(height / 2)];
+}
+await writeFile('src/lib/mail-titles.json', JSON.stringify(sizes));
 
 const frames = (theme) => {
   const stroke = token('stroke', theme);

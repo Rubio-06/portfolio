@@ -3,6 +3,7 @@ import { CONTACT_FROM, CONTACT_TO, RESEND_API_KEY } from 'astro:env/server';
 import { Resend } from 'resend';
 import { checkContact, type FieldErrors } from '../../lib/contact';
 import { url, type Lang } from '../../lib/i18n';
+import { confirmationMail, notificationMail } from '../../lib/mail';
 import { isRateLimited } from '../../lib/rate-limit';
 
 export const prerender = false;
@@ -19,14 +20,6 @@ const TEXTS = {
     unavailable: `L'envoi ne fonctionne pas pour le moment. Écrivez-moi à ${CONTACT_TO}.`,
     back: 'Revenez à la page précédente pour réessayer.',
     sent: 'Message envoyé.',
-    subject: 'Votre message a bien été reçu',
-    confirmation: [
-      'Bonjour,',
-      'Votre message envoyé depuis www.rubio-abela.fr est bien arrivé. Je vous réponds dès que possible.',
-      `Pour ajouter une précision, répondez à cet e-mail ou écrivez à ${CONTACT_TO}.`,
-      "Si vous n'êtes pas à l'origine de ce message, ignorez cet e-mail.",
-      'Rubio Abela\nhttps://www.rubio-abela.fr',
-    ],
   },
   en: {
     tooLong: 'The message is too long.',
@@ -36,14 +29,6 @@ const TEXTS = {
     unavailable: `Sending does not work at the moment. Write to me at ${CONTACT_TO}.`,
     back: 'Go back to the previous page to try again.',
     sent: 'Message sent.',
-    subject: 'Your message has been received',
-    confirmation: [
-      'Hello,',
-      'Your message sent from www.rubio-abela.fr has arrived. I will reply as soon as I can.',
-      `To add something, reply to this email or write to ${CONTACT_TO}.`,
-      'If you did not send this message, ignore this email.',
-      'Rubio Abela\nhttps://www.rubio-abela.fr/en',
-    ],
   },
 } satisfies Record<Lang, unknown>;
 
@@ -58,7 +43,7 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
           status,
           headers: { 'Content-Type': 'text/plain; charset=utf-8' },
         });
-  const fail = (status: number, reason: Exclude<keyof typeof TEXTS.fr, 'confirmation'>) =>
+  const fail = (status: number, reason: keyof typeof TEXTS.fr) =>
     refuse(status, TEXTS[lang][reason]);
   const succeed = () =>
     wantsJson
@@ -102,15 +87,13 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
     return fail(503, 'unavailable');
   }
 
-  const { name, email, message } = data;
   const resend = new Resend(RESEND_API_KEY);
 
   const notification = await resend.emails.send({
     from: CONTACT_FROM,
     to: CONTACT_TO,
-    replyTo: email,
-    subject: `Portfolio : message de ${name}`,
-    text: `Nom : ${name}\nE-mail : ${email}\n\n${message}`,
+    replyTo: data.email,
+    ...notificationMail(data, lang),
   });
   if (notification.error) {
     console.error('[contact] notification failed:', notification.error.message);
@@ -120,13 +103,11 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
   // The identifier finds the e-mail in the Resend dashboard. Nothing personal in the logs.
   console.info('[contact] message accepted by Resend:', notification.data.id);
 
-  // No visitor-supplied text here, so the form cannot be used to send content to a third party.
   const confirmation = await resend.emails.send({
     from: CONTACT_FROM,
-    to: email,
+    to: data.email,
     replyTo: CONTACT_TO,
-    subject: TEXTS[lang].subject,
-    text: TEXTS[lang].confirmation.join('\n\n'),
+    ...confirmationMail(lang, CONTACT_TO),
   });
   // The message itself has arrived: a failed confirmation is only logged.
   if (confirmation.error) {
