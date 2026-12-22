@@ -1,5 +1,4 @@
 ---
-import { asset } from '../lib/assets';
 import type { Project } from '../lib/content';
 
 interface Props {
@@ -15,11 +14,6 @@ const drawings = import.meta.glob<string>('../drawings/*.svg', {
   import: 'default',
   eager: true,
 });
-// A drawing can hold a picture of public/assets, see "shiro" in scripts/draw.mjs.
-const drawing = drawings[`../drawings/${name}.svg`]?.replace(
-  /asset:([\w./-]+)/g,
-  (_, path: string) => asset(path),
-);
 ---
 
 <div
@@ -28,5 +22,5 @@ const drawing = drawings[`../drawings/${name}.svg`]?.replace(
   data-live
   data-motion
   data-morph={morph}
-  set:html={drawing}
+  set:html={drawings[`../drawings/${name}.svg`]}
 />

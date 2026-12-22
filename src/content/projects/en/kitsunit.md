@@ -9,6 +9,7 @@ status: progress
 year: 2026
 site: https://www.kitsunit.com
 logo: true
+pinned: My micro-business
 intro: 'A single project to run my micro-business: a public website, a client area, an admin area and the API that connects them.'
 order: 1
 ---

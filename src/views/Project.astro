@@ -5,6 +5,7 @@ import ProjectTitle from '../components/ProjectTitle.astro';
 import LiveSketch from '../components/LiveSketch.astro';
 import Tile from '../components/Tile.astro';
 import Layout from '../layouts/Layout.astro';
+import { asset } from '../lib/assets';
 import { getSkills, projectFacts, skillName, slug, type Project } from '../lib/content';
 import { t, url, type Lang } from '../lib/i18n';
 import { SITE } from '../lib/site';
@@ -70,6 +71,18 @@ const jsonLd = {
   <section class="section flat">
     <div class="wide columns">
       <div class="prose">
+        {data.picture && (
+          <div class="picture framed">
+            <img
+              src={asset(`pictures/${data.picture.file}`)}
+              alt={data.picture.alt}
+              width={data.picture.width}
+              height={data.picture.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        )}
         <Content />
       </div>
       <div class="side">

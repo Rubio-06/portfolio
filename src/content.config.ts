@@ -64,6 +64,12 @@ const projects = defineCollection({
     year: z.number().optional(),
     site: z.url().optional(),
     repo: z.url().optional(),
+    /** Pinned at the top of the projects, with these few words on the label. */
+    pinned: z.string().optional(),
+    /** Real picture shown on the page of the project, a file of public/assets/pictures. */
+    picture: z
+      .object({ file: z.string(), alt: z.string(), width: z.number(), height: z.number() })
+      .optional(),
     /** Shows the KitsunIT logo in place of the title. */
     logo: z.boolean().default(false),
     order: z.number().default(100),

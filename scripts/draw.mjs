@@ -825,26 +825,91 @@ const sketches = {
       ),
     );
   },
-  // A view of the 3D model, held in a drawn frame.
+  // A 3D software: a fox with its arms out, on the grid of the floor.
   shiro(g) {
-    g.body += `<image href="asset:${PICTURE}" x="40" y="24" width="320" height="212" preserveAspectRatio="xMidYMid slice"/>`;
-    g.rect(40, 24, 320, 212, null, { strokeWidth: 2 });
+    window_(g);
+    g.path('M38 172h324v58h-324z', 'var(--tint)');
+    const floor = { strokeWidth: 1.1, roughness: 0.5 };
+    for (const y of [172, 184, 202]) g.line([38, y, 362, y], floor, 'var(--stroke)');
+    for (const [x, end] of [
+      [80, 40],
+      [128, 92],
+      [176, 164],
+      [224, 236],
+      [272, 308],
+      [320, 360],
+    ])
+      g.line([x, 172, end, 230], floor, 'var(--stroke)');
+    // The ring that turns the model.
+    play(g, 'write', 0.2, () =>
+      g.curve(
+        'M128 208C128 190 272 190 272 208C272 226 128 226 128 208',
+        { strokeWidth: 2.2, roughness: 0.6 },
+        'var(--accent)',
+      ),
+    );
+    const fur = 'var(--star)';
+    const white = 'var(--sail)';
+    const pen = { strokeWidth: 1.6, roughness: 0.5, bowing: 0.5 };
+    const shape = (d, fill) => {
+      g.path(d, fill);
+      g.curve(d, pen);
+    };
+    shape('M183 170L181 208Q189 215 197 208L198 170Z', fur);
+    shape('M202 170L203 208Q211 215 219 208L217 170Z', fur);
+    const arms = {
+      '186 140': 'M190 133Q166 134 140 126Q130 127 133 136Q158 149 188 150Z',
+      '214 140': 'M210 133Q234 134 260 126Q270 127 267 136Q242 149 212 150Z',
+    };
+    for (const [origin, d] of Object.entries(arms))
+      play(g, 'wave', 0.6, () => shape(d, fur), origin);
+    shape('M186 128Q176 152 181 172Q200 184 219 172Q224 152 214 128Z', fur);
+    shape('M192 128Q186 152 191 172Q200 176 209 172Q214 152 208 128Z', white);
+    const head = () => {
+      shape('M170 92L171 58Q184 66 192 80Z', fur);
+      shape('M230 92L229 58Q216 66 208 80Z', fur);
+      g.path('M175 82L176 67Q182 72 186 80Z', white);
+      g.path('M225 82L224 67Q218 72 214 80Z', white);
+      shape('M168 98Q172 76 200 76Q228 76 232 98Q232 118 200 132Q168 118 168 98Z', fur);
+      g.path('M170 106Q186 104 200 114Q214 104 230 106Q226 122 200 131Q174 122 170 106Z', white);
+      play(
+        g,
+        'blink',
+        0,
+        () => {
+          for (const x of [186, 214])
+            g.circle(x, 99, 6, { strokeWidth: 1.4, roughness: 0.3 }, undefined, 'var(--trunk)');
+        },
+        '200 99',
+      );
+      g.poly(
+        [
+          [196, 111],
+          [204, 111],
+          [200, 116],
+          [196, 111],
+        ],
+        'var(--ink-line)',
+        { strokeWidth: 1.6, roughness: 0.3 },
+      );
+    };
+    play(g, 'sway', 0, head, '200 130');
     const cursor = () =>
       g.poly(
         [
-          [276, 122],
-          [276, 154],
-          [284, 146],
-          [291, 160],
-          [297, 157],
-          [291, 143],
-          [302, 143],
-          [276, 122],
+          [274, 152],
+          [274, 178],
+          [281, 171],
+          [286, 182],
+          [291, 180],
+          [286, 169],
+          [296, 169],
+          [274, 152],
         ],
-        'var(--sail)',
+        'var(--card)',
         { strokeWidth: 1.4, roughness: 0.4 },
       );
-    play(g, 'point', 0, cursor, '276 122');
+    play(g, 'point', 0, cursor, '274 152');
   },
   portfolio(g) {
     window_(g);
@@ -909,8 +974,6 @@ const sketches = {
       g.line([x, y, x + 26, y], { strokeWidth: 1.2 });
   },
 };
-
-const PICTURE = 'drawings/shiro.webp';
 
 const window_ = (g) => {
   g.rect(36, 28, 328, 204, 'var(--card)', { strokeWidth: 1.7 });
@@ -1146,9 +1209,6 @@ const token = (name, theme) => {
 };
 const paint = (svg, theme) => svg.replace(/var\(--([\w-]+)\)/g, (_, name) => token(name, theme));
 
-const dataUri = async (path) =>
-  `data:image/webp;base64,${await readFile(`public/assets/${path}`, 'base64')}`;
-
 await mkdir('src/drawings', { recursive: true });
 await mkdir('public/assets/drawings', { recursive: true });
 await writeFile('src/drawings/landscape.svg', `${landscape()}\n`);
@@ -1159,12 +1219,8 @@ for (const [name, draw] of Object.entries(sketches)) {
   draw(g);
   const svg = g.svg('0 0 400 260', ' width="400" height="260"');
   await writeFile(`src/drawings/${name}.svg`, `${svg}\n`);
-  // An image file cannot load another one: the picture is written into it.
-  const alone = svg.includes('asset:')
-    ? svg.replace(`asset:${PICTURE}`, await dataUri(PICTURE))
-    : svg;
   for (const theme of ['light', 'dark'])
-    await writeFile(`public/assets/drawings/${name}-${theme}.svg`, `${paint(alone, theme)}\n`);
+    await writeFile(`public/assets/drawings/${name}-${theme}.svg`, `${paint(svg, theme)}\n`);
 }
 for (const [name, draw] of Object.entries(scenes)) {
   seed = 201 + name.length;
@@ -1183,6 +1239,11 @@ const frames = (theme) => {
     'frame-2': frame(stroke, 107),
     'frame-3': frame(stroke, 113),
     'frame-accent': frame(token('accent', theme), 127, {
+      strokeWidth: 1.6,
+      roughness: 1.2,
+      bowing: 0.8,
+    }),
+    'frame-foot': frame(token('foot-muted', theme), 127, {
       strokeWidth: 1.6,
       roughness: 1.2,
       bowing: 0.8,

@@ -3,6 +3,7 @@ import { slug, type Project } from '../lib/content';
 import { t, type Lang } from '../lib/i18n';
 import Icon from './Icon.astro';
 import LiveSketch from './LiveSketch.astro';
+import Pin from './Pin.astro';
 import ProjectActions from './ProjectActions.astro';
 import ProjectTitle from './ProjectTitle.astro';
 import Sketch from './Sketch.astro';
@@ -23,6 +24,7 @@ const ui = t(lang).projects;
     <div class="pages" aria-live="polite">
       {projects.map((project, index) => (
         <article class:list={['page', 'framed', index === 0 && 'on']} data-morph-scope>
+          {project.data.pinned && <Pin>{project.data.pinned}</Pin>}
           <LiveSketch name={project.data.sketch} morph={`project-${slug(project)}`} />
           <div class="body">
             <ProjectTitle project={project} as="h3" logoWidth={250} />

@@ -1,6 +1,8 @@
 ---
+import { asset } from '../lib/assets';
 import { t, url, type Lang } from '../lib/i18n';
-import { SITE } from '../lib/site';
+import { KITSUNIT, SITE } from '../lib/site';
+import External from './External.astro';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -21,6 +23,19 @@ const ui = t(lang);
         <div>
           <p class="brand hand">{SITE.name}</p>
           <p>{ui.footer.text}</p>
+          <div class="pro">
+            <img
+              src={asset('kitsunit-white.svg')}
+              alt="KitsunIT"
+              width="150"
+              height="54"
+              loading="lazy"
+            />
+            <p>{ui.footer.business}</p>
+            <External class="pro-link" href={KITSUNIT.url} lang={lang}>
+              {ui.footer.businessLink}
+            </External>
+          </div>
         </div>
         <div>
           <h2>{ui.footer.site}</h2>

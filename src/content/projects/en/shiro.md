@@ -6,6 +6,11 @@ skills: [blender]
 setting: personal
 status: online
 intro: 'A little 3D fox made in Blender. It is simply a test project, to try character creation.'
+picture:
+  file: shiro.webp
+  alt: 'The model of Shiro in Blender: an orange and white fox, standing with its arms out.'
+  width: 697
+  height: 600
 order: 3
 ---
 

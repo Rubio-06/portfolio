@@ -49,6 +49,14 @@ const EFFECTS: Record<string, Effect> = {
         { rotation: 360, svgOrigin, duration: 1.8, ease: 'power2.inOut' },
       ),
   pulse: (part, svgOrigin) => there(part, { scale: 1.09, svgOrigin }, 0.25),
+  blink: (part, svgOrigin) =>
+    gsap
+      .timeline({ defaults: { svgOrigin, duration: 0.09, repeat: 1, yoyo: true } })
+      .to(part, { scaleY: 0.1 }, 1)
+      .to(part, { scaleY: 0.1 }, 1.3)
+      .to(part, { scaleY: 0.1 }, 3),
+  wave: (part, svgOrigin) =>
+    there(part, { rotation: Number.parseFloat(svgOrigin) < 200 ? 14 : -14, svgOrigin }, 0.45),
   hop: (part) => there(part, { y: -9 }, 0.3),
   sway: (part, svgOrigin) =>
     gsap

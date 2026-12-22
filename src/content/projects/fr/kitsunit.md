@@ -9,6 +9,7 @@ status: progress
 year: 2026
 site: https://www.kitsunit.com
 logo: true
+pinned: Ma micro-entreprise
 intro: "Un seul projet pour faire vivre ma micro-entreprise : un site public, un espace client, une administration et l'API qui les relie."
 order: 1
 ---

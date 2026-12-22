@@ -2,6 +2,7 @@
 import External from '../components/External.astro';
 import Filters from '../components/Filters.astro';
 import LiveSketch from '../components/LiveSketch.astro';
+import Pin from '../components/Pin.astro';
 import ProjectActions from '../components/ProjectActions.astro';
 import ProjectTitle from '../components/ProjectTitle.astro';
 import SkillTags from '../components/SkillTags.astro';
@@ -67,7 +68,7 @@ const settings = [...new Set(projects.map(({ data }) => data.setting))];
       <div class="grid" data-list>
         {projects.map((project) => (
           <article
-            class="card framed"
+            class:list={['card', 'framed', project.data.pinned && 'pinned']}
             id={slug(project)}
             data-item
             data-morph-scope
@@ -76,6 +77,7 @@ const settings = [...new Set(projects.map(({ data }) => data.setting))];
             data-setting={project.data.setting}
             data-access={project.data.access}
           >
+            {project.data.pinned && <Pin>{project.data.pinned}</Pin>}
             <LiveSketch name={project.data.sketch} morph={`project-${slug(project)}`} />
             <div class="body">
               <ProjectTitle project={project} as="h2" logoWidth={170} />

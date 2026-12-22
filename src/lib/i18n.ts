@@ -44,6 +44,8 @@ const fr = {
   },
   footer: {
     text: 'Développeur web junior, entre Lyon et Annecy.',
+    business: "Ma micro-entreprise, pour vos projets de site et d'application.",
+    businessLink: 'Découvrir KitsunIT',
     site: 'Le site',
     resumes: 'Mes CV',
     find: 'Me trouver',
@@ -274,6 +276,8 @@ const en: typeof fr = {
   },
   footer: {
     text: 'Junior web developer, between Lyon and Annecy.',
+    business: 'My micro-business, for your website and application projects.',
+    businessLink: 'Discover KitsunIT',
     site: 'The website',
     resumes: 'My resumes',
     find: 'Find me',

@@ -6,6 +6,11 @@ skills: [blender]
 setting: personal
 status: online
 intro: "Un petit renard en 3D, fait dans Blender. C'est simplement un projet de test, pour essayer la création de personnage."
+picture:
+  file: shiro.webp
+  alt: 'Le modèle de Shiro dans Blender : un renard orange et blanc, debout, les bras écartés.'
+  width: 697
+  height: 600
 order: 3
 ---
 
