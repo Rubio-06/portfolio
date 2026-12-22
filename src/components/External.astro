@@ -1,0 +1,18 @@
+---
+import { t, type Lang } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+/** Link to another website, opened in a new tab. */
+interface Props {
+  href: string;
+  lang: Lang;
+  class?: string;
+}
+const { href, lang, class: className } = Astro.props;
+---
+
+<a class:list={[className, 'external']} href={href} target="_blank" rel="noopener">
+  <slot />
+  <Icon name="external" size={17} />
+  <span class="sr">{t(lang).newTab}</span>
+</a>

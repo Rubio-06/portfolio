@@ -332,6 +332,12 @@ button.tag:hover {
   font-weight: 700;
 }
 
+.external svg {
+  display: inline-block;
+  margin-left: 7px;
+  vertical-align: -2px;
+}
+
 /* Header */
 .header {
   position: sticky;
@@ -399,39 +405,50 @@ button.tag:hover {
 .language {
   position: relative;
 }
-.language ul {
-  position: absolute;
+.language .menu {
   right: 0;
   top: 60px;
+  width: 190px;
+}
+/* Drop-down menu: the languages, and the filters of the lists. */
+.menu {
+  position: absolute;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  width: 190px;
   padding: 10px 8px;
 }
-.language ul a {
+.menu a,
+.menu [role='option'] {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
   border-radius: 5px;
   font-weight: 500;
+  cursor: pointer;
 }
-.language ul a::before {
+.menu a::before,
+.menu [role='option']::before {
   content: '';
+  flex: none;
   width: 20px;
-}
-.language ul a[aria-current]::before {
   height: 20px;
+}
+.menu a[aria-current]::before,
+.menu [aria-selected='true']::before {
   background: currentcolor;
   mask: var(--check) center / contain no-repeat;
 }
-.language ul a[aria-current] {
-  background: var(--tint);
+.menu a[aria-current],
+.menu [aria-selected='true'] {
   color: var(--accent);
   font-weight: 700;
 }
-.language ul a:hover {
+.menu a[aria-current],
+.menu a:hover,
+.menu .active {
   background: var(--tint);
 }
 :root {
@@ -1089,7 +1106,7 @@ button.tag:hover {
   margin-top: 38px;
 }
 .filters legend,
-.filters label > span:first-child {
+.choice-label {
   display: block;
   padding: 0;
   margin-bottom: 8px;
@@ -1108,33 +1125,36 @@ button.tag:hover {
   align-items: flex-end;
   gap: 20px;
 }
-.selects label {
+.choice {
+  position: relative;
   width: 230px;
 }
-.select {
-  position: relative;
-  display: block;
-}
-.select select {
-  font-weight: 400;
-  appearance: none;
+.choice > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
   height: 48px;
-  padding: 0 34px 0 14px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  cursor: pointer;
+  padding: 0 14px;
+  text-align: left;
 }
-.select option {
-  background: var(--card);
-  color: var(--ink);
+.choice > button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.select svg {
-  position: absolute;
-  right: 14px;
-  top: 15px;
-  pointer-events: none;
+.choice > button svg {
+  flex: none;
+  transition: rotate 0.25s ease-out;
+}
+.choice > button[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.choice .menu {
+  left: 0;
+  top: calc(100% + 10px);
+  min-width: 100%;
+  width: max-content;
 }
 .count {
   margin-left: auto;
@@ -1452,6 +1472,24 @@ button.tag:hover {
 .footer {
   color: var(--foot-text);
 }
+.footer {
+  position: relative;
+}
+.to-top {
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  z-index: 1;
+  margin-left: -25px;
+  background: var(--card);
+  color: var(--accent);
+}
+.to-top svg {
+  transition: translate 0.25s ease-out;
+}
+.to-top:hover svg {
+  translate: 0 -4px;
+}
 .crest {
   height: 90px;
   margin-bottom: -1px;
@@ -1748,8 +1786,12 @@ button.tag:hover {
   .selects {
     gap: 16px;
   }
-  .selects label {
+  .choice {
     width: calc(50% - 8px);
+  }
+  .choice:nth-child(even) .menu {
+    left: auto;
+    right: 0;
   }
   .grid,
   .posts {

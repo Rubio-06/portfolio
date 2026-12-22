@@ -30,6 +30,7 @@ const fr = {
   siteDescription:
     'Rubio Abela, développeur web junior entre Lyon et Annecy, disponible immédiatement : compétences, parcours, projets et CV.',
   skip: 'Aller au contenu',
+  newTab: '(nouvel onglet)',
   nav: {
     label: 'Navigation principale',
     home: 'Accueil',
@@ -48,6 +49,7 @@ const fr = {
     notice: 'Mentions légales',
     privacy: 'Confidentialité',
     cookies: 'Cookies',
+    top: 'Remonter en haut de la page',
   },
   home: {
     title: 'Bonjour, je suis Rubio, développeur web junior.',
@@ -222,6 +224,7 @@ const en: typeof fr = {
   siteDescription:
     'Rubio Abela, junior web developer between Lyon and Annecy, France, available immediately: skills, background, projects and resume.',
   skip: 'Skip to content',
+  newTab: '(new tab)',
   nav: {
     label: 'Main navigation',
     home: 'Home',
@@ -240,6 +243,7 @@ const en: typeof fr = {
     notice: 'Legal notice',
     privacy: 'Privacy',
     cookies: 'Cookies',
+    top: 'Back to the top of the page',
   },
   home: {
     title: "Hello, I'm Rubio, a junior web developer.",

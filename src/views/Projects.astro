@@ -1,4 +1,5 @@
 ---
+import External from '../components/External.astro';
 import Filters from '../components/Filters.astro';
 import LiveSketch from '../components/LiveSketch.astro';
 import ProjectActions from '../components/ProjectActions.astro';
@@ -97,9 +98,9 @@ const settings = [...new Set(projects.map(({ data }) => data.setting))];
       </p>
       <p class="note">
         {ui.projects.clients}{' '}
-        <a class="link" href={KITSUNIT.url}>
+        <External class="link" href={KITSUNIT.url} lang={lang}>
           kitsunit.com
-        </a>
+        </External>
         .
       </p>
     </div>

@@ -1,4 +1,5 @@
 ---
+import External from './External.astro';
 import { hasPage, slug, type Project } from '../lib/content';
 import { t, url, type Lang } from '../lib/i18n';
 
@@ -20,14 +21,14 @@ const page = hasPage(project);
       </a>
     )}
     {data.site && (
-      <a class:list={['button', page && 'outline']} href={data.site}>
+      <External class={page ? 'button outline' : 'button'} href={data.site} lang={lang}>
         {data.logo ? ui.visit : ui.try}
-      </a>
+      </External>
     )}
     {data.repo && (
-      <a class="button outline" href={data.repo}>
+      <External class="button outline" href={data.repo} lang={lang}>
         {ui.code}
-      </a>
+      </External>
     )}
   </div>
 ) : (

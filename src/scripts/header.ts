@@ -64,4 +64,14 @@ export const initHeader = (signal: AbortSignal) => {
     },
     { signal },
   );
+
+  document.querySelector('[data-top]')?.addEventListener(
+    'click',
+    () => {
+      // Smooth or not: the style sheet decides, from the settings of the visitor.
+      scrollTo({ top: 0 });
+      document.querySelector<HTMLElement>('.brand')?.focus({ preventScroll: true });
+    },
+    { signal },
+  );
 };

@@ -1,6 +1,6 @@
 ---
 import { t, type Lang } from '../lib/i18n';
-import Icon from './Icon.astro';
+import Choice from './Choice.astro';
 
 interface Option {
   value: string;
@@ -36,18 +36,11 @@ const ui = t(lang).filters;
   </fieldset>
   <div class="selects">
     {selects.map(({ name, label, all, options }) => (
-      <label>
-        <span>{label}</span>
-        <span class="select framed">
-          <select name={name}>
-            {all && <option value="">{all}</option>}
-            {options.map(({ value, label: text }) => (
-              <option value={value}>{text}</option>
-            ))}
-          </select>
-          <Icon name="down" size={18} />
-        </span>
-      </label>
+      <Choice
+        name={name}
+        label={label}
+        options={all ? [{ value: '', label: all }, ...options] : options}
+      />
     ))}
     <p class="count" role="status" data-one={words[0]} data-many={words[1]}>
       {count} {count > 1 ? words[1] : words[0]}

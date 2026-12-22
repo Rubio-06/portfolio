@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  name: string;
+  label: string;
+  /** The first option is the one chosen by default. */
+  options: { value: string; label: string }[];
+}
+const { name, label, options } = Astro.props;
+---
+
+<div class="choice" data-choice>
+  <span class="choice-label" id={`${name}-label`}>
+    {label}
+  </span>
+  <button
+    class="framed"
+    type="button"
+    role="combobox"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls={`${name}-list`}
+    aria-labelledby={`${name}-label ${name}-value`}
+  >
+    <span id={`${name}-value`}>{options[0]?.label}</span>
+    <Icon name="down" size={18} />
+  </button>
+  <ul
+    class="menu framed"
+    id={`${name}-list`}
+    role="listbox"
+    aria-labelledby={`${name}-label`}
+    hidden
+  >
+    {options.map(({ value, label: text }, index) => (
+      <li
+        id={`${name}-${index}`}
+        role="option"
+        data-value={value}
+        aria-selected={index === 0 ? 'true' : 'false'}
+      >
+        {text}
+      </li>
+    ))}
+  </ul>
+  <input type="hidden" name={name} value="" />
+</div>

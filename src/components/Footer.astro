@@ -1,6 +1,7 @@
 ---
 import { t, url, type Lang } from '../lib/i18n';
 import { SITE } from '../lib/site';
+import Icon from './Icon.astro';
 
 interface Props {
   lang: Lang;
@@ -10,6 +11,9 @@ const ui = t(lang);
 ---
 
 <footer class="footer">
+  <button class="round to-top" type="button" aria-label={ui.footer.top} data-top>
+    <Icon name="up" />
+  </button>
   <div class="crest"></div>
   <div class="ground">
     <div class="wide">

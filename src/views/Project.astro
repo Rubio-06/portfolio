@@ -1,4 +1,5 @@
 ---
+import External from '../components/External.astro';
 import { render } from 'astro:content';
 import ProjectTitle from '../components/ProjectTitle.astro';
 import LiveSketch from '../components/LiveSketch.astro';
@@ -52,14 +53,14 @@ const jsonLd = {
           </p>
           <div class="actions">
             {data.site && (
-              <a class="button" href={data.site}>
+              <External class="button" href={data.site} lang={lang}>
                 {data.logo ? ui.projects.visit : ui.projects.try}
-              </a>
+              </External>
             )}
             {data.repo && (
-              <a class="button outline" href={data.repo}>
+              <External class="button outline" href={data.repo} lang={lang}>
                 {ui.projects.code}
-              </a>
+              </External>
             )}
           </div>
         </div>
