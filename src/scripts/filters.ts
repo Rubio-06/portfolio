@@ -1,70 +1,145 @@
 import { initChoice } from './choice';
 
-/** Filters a list by one tag and a few selects. The choice lives in the address, so it can be shared. */
+/** "Référencé" and "reference" must match each other. */
+const plain = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+
+/**
+ * Filters a list by words, by tags (an item must have them all) and by a few menus.
+ * The choices live in the address, so a filtered list can be shared.
+ */
 export const initFilters = (signal: AbortSignal) => {
   const form = document.querySelector<HTMLFormElement>('[data-filters]');
   const list = document.querySelector<HTMLElement>('[data-list]');
-  if (!form || !list) return;
+  const search = form?.querySelector<HTMLInputElement>('[type="search"]');
+  const active = form?.querySelector<HTMLElement>('[data-active]');
+  const model = form?.querySelector('template')?.content.firstElementChild;
+  if (!form || !list || !search || !active || !model) return;
 
   const tagName = form.dataset['tag'] ?? 'skill';
   const separator = tagName === 'topic' ? '|' : ' ';
-  const tags = [...form.querySelectorAll<HTMLButtonElement>('.tag')];
-  const selects = [...form.querySelectorAll<HTMLElement>('[data-choice]')].flatMap(
-    (root) => initChoice(root, () => change(currentTag()), signal) ?? [],
-  );
+  const tags = [...form.querySelectorAll<HTMLButtonElement>('fieldset .tag')];
   const count = form.querySelector<HTMLElement>('.count');
   const none = document.querySelector<HTMLElement>('[data-none]');
-  const items = [...list.querySelectorAll<HTMLElement>('[data-item]')];
+  const items = [...list.querySelectorAll<HTMLElement>('[data-item]')].map((element) => {
+    const own = (element.dataset[tagName] ?? '').split(separator);
+    // A card does not show all its tags, but the search must find them.
+    const labels = tags.filter(({ value }) => own.includes(value)).map((tag) => tag.textContent);
+    return { element, tags: own, text: plain([element.textContent, ...labels].join(' ')) };
+  });
+  const chosen = new Set<string>();
+  const menus = [...form.querySelectorAll<HTMLElement>('[data-choice]')].flatMap(
+    (root) => initChoice(root, () => update(), signal) ?? [],
+  );
 
-  const apply = (params: URLSearchParams) => {
-    const tag = params.get(tagName) ?? '';
-    for (const button of tags) button.setAttribute('aria-pressed', String(button.value === tag));
-    for (const select of selects) select.set(params.get(select.name) ?? '');
+  /** One removable label per filter in use. */
+  const showActive = () => {
+    const chips: { label: string; remove: () => void }[] = [];
+    const words = search.value.trim();
+    if (words) chips.push({ label: `« ${words} »`, remove: () => (search.value = '') });
+    for (const { value, textContent } of tags) {
+      if (chosen.has(value)) {
+        chips.push({ label: textContent?.trim() ?? value, remove: () => chosen.delete(value) });
+      }
+    }
+    for (const menu of menus) {
+      if (menu.value()) chips.push({ label: menu.text(), remove: () => menu.set('') });
+    }
+    active.querySelectorAll('li').forEach((chip) => chip.remove());
+    active.querySelector('ul')?.append(
+      ...chips.map(({ label, remove }) => {
+        const chip = model.cloneNode(true) as HTMLElement;
+        const text = chip.querySelector('[data-label]');
+        if (text) text.textContent = label;
+        chip.querySelector('button')?.addEventListener('click', () => {
+          remove();
+          update();
+          // The label is gone: the focus goes to the next one, or back to the search.
+          (active.querySelector<HTMLElement>('li button') ?? search).focus();
+        });
+        return chip;
+      }),
+    );
+    active.hidden = chips.length === 0;
+  };
 
-    const ordered = params.get('sort') === 'oldest' ? items.toReversed() : items;
+  const show = () => {
+    for (const button of tags) {
+      const on = button.value ? chosen.has(button.value) : chosen.size === 0;
+      button.setAttribute('aria-pressed', String(on));
+    }
+    const words = plain(search.value).split(/\s+/).filter(Boolean);
+    const sort = menus.find(({ name }) => name === 'sort')?.value();
+    const ordered = sort === 'oldest' ? items.toReversed() : items;
     const shown = ordered.filter(
-      ({ dataset }) =>
-        (!tag || (dataset[tagName] ?? '').split(separator).includes(tag)) &&
-        selects.every(
-          ({ name, value }) => name === 'sort' || !value() || dataset[name] === value(),
+      ({ element, tags: own, text }) =>
+        [...chosen].every((tag) => own.includes(tag)) &&
+        words.every((word) => text.includes(word)) &&
+        menus.every(
+          ({ name, value }) => name === 'sort' || !value() || element.dataset[name] === value(),
         ),
     );
-    list.append(...ordered);
+    list.append(...ordered.map(({ element }) => element));
     for (const item of items) {
-      item.hidden = !shown.includes(item);
-      if (item.classList.contains('post')) item.classList.toggle('latest', item === shown[0]);
+      const { element } = item;
+      element.hidden = !shown.includes(item);
+      if (element.classList.contains('post')) {
+        element.classList.toggle('latest', item === shown[0]);
+      }
     }
     if (none) none.hidden = shown.length > 0;
     if (count) {
       const word = shown.length > 1 ? count.dataset['many'] : count.dataset['one'];
       count.textContent = `${shown.length} ${word}`;
     }
+    showActive();
   };
 
-  const change = (tag: string) => {
+  const update = () => {
     const params = new URLSearchParams();
-    if (tag) params.set(tagName, tag);
-    for (const { name, value } of selects) if (value()) params.set(name, value());
+    if (search.value.trim()) params.set('q', search.value.trim());
+    for (const tag of chosen) params.append(tagName, tag);
+    for (const { name, value } of menus) if (value()) params.set(name, value());
     const query = params.toString();
     history.replaceState(history.state, '', location.pathname + (query ? `?${query}` : ''));
-    apply(params);
+    show();
   };
-  const currentTag = () =>
-    tags.find((button) => button.getAttribute('aria-pressed') === 'true')?.value ?? '';
+
+  const reset = () => {
+    chosen.clear();
+    search.value = '';
+    for (const menu of menus) menu.set('');
+    update();
+    search.focus({ preventScroll: true });
+  };
 
   for (const button of tags) {
-    button.addEventListener('click', () => change(button.value), { signal });
+    button.addEventListener(
+      'click',
+      () => {
+        if (!button.value) chosen.clear();
+        else if (!chosen.delete(button.value)) chosen.add(button.value);
+        update();
+      },
+      { signal },
+    );
   }
+  search.addEventListener('input', update, { signal });
   form.addEventListener('submit', (event) => event.preventDefault(), { signal });
-  document.querySelector('[data-reset]')?.addEventListener(
-    'click',
-    () => {
-      for (const select of selects) select.set('');
-      change('');
-      tags[0]?.focus();
-    },
-    { signal },
-  );
+  for (const button of document.querySelectorAll('[data-reset]')) {
+    button.addEventListener('click', reset, { signal });
+  }
 
-  if (location.search) apply(new URLSearchParams(location.search));
+  if (location.search) {
+    const params = new URLSearchParams(location.search);
+    search.value = params.get('q') ?? '';
+    for (const tag of params.getAll(tagName)) {
+      if (tags.some(({ value }) => value === tag)) chosen.add(tag);
+    }
+    for (const menu of menus) menu.set(params.get(menu.name) ?? '');
+    show();
+  }
 };

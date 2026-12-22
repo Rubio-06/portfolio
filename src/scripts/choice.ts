@@ -1,6 +1,8 @@
 export interface Choice {
   name: string;
   value: () => string;
+  /** Words shown on the button. */
+  text: () => string;
   /** Unknown values fall back on the first option. */
   set: (value: string) => void;
 }
@@ -90,5 +92,5 @@ export const initChoice = (
     },
     { signal },
   );
-  return { name: input.name, value: () => input.value, set };
+  return { name: input.name, value: () => input.value, text: () => text.textContent ?? '', set };
 };

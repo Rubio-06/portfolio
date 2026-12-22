@@ -1,6 +1,7 @@
 ---
 import { t, type Lang } from '../lib/i18n';
 import Choice from './Choice.astro';
+import Icon from './Icon.astro';
 
 interface Option {
   value: string;
@@ -20,6 +21,18 @@ const ui = t(lang).filters;
 ---
 
 <form class="filters" data-filters data-tag={tag}>
+  <label class="search">
+    <span class="choice-label">{ui.search}</span>
+    <span class="box framed">
+      <Icon name="search" size={20} />
+      <input
+        type="search"
+        placeholder={tag === 'skill' ? ui.searchProjects : ui.searchArticles}
+        autocomplete="off"
+        enterkeyhint="search"
+      />
+    </span>
+  </label>
   <fieldset>
     <legend>{tag === 'skill' ? ui.skills : ui.topics}</legend>
     <ul class="tags">
@@ -46,4 +59,19 @@ const ui = t(lang).filters;
       {count} {count > 1 ? words[1] : words[0]}
     </p>
   </div>
+  <div class="active-filters" data-active hidden>
+    <ul class="tags" aria-label={ui.active}></ul>
+    <button class="link" type="button" data-reset>
+      {ui.reset}
+    </button>
+  </div>
+  <template>
+    <li>
+      <button class="tag removable" type="button">
+        <span class="sr">{ui.remove}</span>
+        <span data-label></span>
+        <Icon name="close" size={15} />
+      </button>
+    </li>
+  </template>
 </form>

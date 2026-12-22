@@ -83,7 +83,18 @@ export const initLive = (signal: AbortSignal) => {
     },
     { threshold: 0.35 },
   );
-  for (const sketch of sketches) observer.observe(sketch);
+  for (const sketch of sketches) {
+    observer.observe(sketch);
+    // On hover, the drawing starts again at once rather than waiting for its next round.
+    sketch.closest('.card')?.addEventListener(
+      'pointerenter',
+      () => {
+        const loop = loops.get(sketch);
+        if (loop && loop.time() >= loop.duration()) loop.restart();
+      },
+      { signal },
+    );
+  }
   signal.addEventListener('abort', () => {
     observer.disconnect();
     for (const loop of loops.values()) loop.revert();

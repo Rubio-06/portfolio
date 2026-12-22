@@ -171,6 +171,11 @@ const fr = {
     newest: 'Plus récents',
     oldest: 'Plus anciens',
     reset: 'Effacer les filtres',
+    search: 'Rechercher',
+    searchProjects: 'Un projet, une technologie…',
+    searchArticles: 'Un article, un sujet…',
+    active: 'Filtres actifs',
+    remove: 'Retirer :',
   },
   articles: {
     title: 'Veille et articles',
@@ -358,6 +363,11 @@ const en: typeof fr = {
     newest: 'Newest first',
     oldest: 'Oldest first',
     reset: 'Clear filters',
+    search: 'Search',
+    searchProjects: 'A project, a technology…',
+    searchArticles: 'An article, a topic…',
+    active: 'Active filters',
+    remove: 'Remove:',
   },
   articles: {
     title: 'Articles',
