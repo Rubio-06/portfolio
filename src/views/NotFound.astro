@@ -1,0 +1,41 @@
+---
+import lost from '../drawings/lost.svg?raw';
+import Layout from '../layouts/Layout.astro';
+import { t, url, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+---
+
+<Layout lang={lang} route="notFound" title={ui.notFound.title} noindex>
+  {/* The server has a single page for unknown addresses: the English ones have their own. */}
+  {lang === 'fr' && <script is:inline slot="head">
+    if (/^\/en(\/|$)/.test(location.pathname)) location.replace('/en/404');
+  </script>}
+  <section class="hero lost">
+    <div class="wide">
+      <h1>
+        {ui.notFound.heading[0]}
+        <br />
+        {ui.notFound.heading[1]}
+      </h1>
+      <p>
+        {ui.notFound.text[0]}
+        <br />
+        {ui.notFound.text[1]}
+      </p>
+      <div class="actions">
+        <a class="button" href={url('home', lang)}>
+          {ui.thanks.back}
+        </a>
+        <a class="button outline" href={url('projects', lang)}>
+          {ui.notFound.projects}
+        </a>
+      </div>
+    </div>
+    <div class="landscape" data-landscape data-motion role="img" aria-label="404" set:html={lost} />
+  </section>
+</Layout>

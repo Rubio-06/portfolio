@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onSwipe } from './swipe';
+import { onWheel } from './wheel';
 
 export const initSkills = (signal: AbortSignal, calm: boolean) => {
   const root = document.querySelector<HTMLElement>('[data-skills]');
@@ -160,13 +161,29 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
     },
     { signal },
   );
+  // The wheel goes through the skills, except where a sheet is too long and needs to scroll.
+  const mustScroll = ({ target }: Event) =>
+    Boolean(
+      scroll &&
+      scroll.scrollHeight > scroll.clientHeight &&
+      target instanceof Element &&
+      scroll.contains(target) &&
+      !target.closest('.bar'),
+    );
+  onWheel(
+    dialog,
+    (direction, event) => {
+      if (mustScroll(event)) return false;
+      turn(current + direction, direction);
+      return true;
+    },
+    signal,
+  );
   // The page behind stays still, without hiding its scrollbar.
   dialog.addEventListener(
     'wheel',
     (event) => {
-      const inside = event.target instanceof Node && scroll?.contains(event.target);
-      const scrollable = scroll && scroll.scrollHeight > scroll.clientHeight;
-      if (!inside || !scrollable) event.preventDefault();
+      if (!mustScroll(event)) event.preventDefault();
     },
     { passive: false, signal },
   );

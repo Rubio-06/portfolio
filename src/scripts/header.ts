@@ -52,10 +52,7 @@ export const initHeader = (signal: AbortSignal) => {
     'click',
     () => {
       const root = document.documentElement;
-      const current =
-        root.dataset['theme'] ??
-        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-      const next = current === 'dark' ? 'light' : 'dark';
+      const next = root.dataset['theme'] === 'dark' ? 'light' : 'dark';
       const apply = () => (root.dataset['theme'] = next);
       store('theme', next);
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;

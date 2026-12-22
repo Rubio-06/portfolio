@@ -76,8 +76,7 @@ const structuredData = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c')
     <link rel="preload" href={shantell} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={albert} as="font" type="font/woff2" crossorigin />
     {PUBLIC_ASSETS_URL && <link rel="preconnect" href={PUBLIC_ASSETS_URL} />}
-    <meta name="theme-color" content="#f7efe5" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#4c392d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f7efe5" />
     <meta property="og:type" content={type} />
     <meta property="og:locale" content={ui.locale} />
     <meta property="og:site_name" content={SITE.name} />
@@ -102,7 +101,7 @@ const structuredData = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c')
           }
         };
         const theme = read('theme');
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        if (theme === 'dark') document.documentElement.dataset.theme = theme;
         document.addEventListener('astro:before-swap', (event) => {
           const current = document.documentElement.dataset.theme;
           if (current) event.newDocument.documentElement.dataset.theme = current;
@@ -131,6 +130,7 @@ const structuredData = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c')
         }
       </style>
     </noscript>
+    <slot name="head" />
     <ClientRouter />
   </head>
   <body>

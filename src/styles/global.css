@@ -161,14 +161,6 @@ h3 {
 :root[data-theme='dark'] .for-light {
   display: none;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .for-dark {
-    display: block;
-  }
-  :root:not([data-theme]) .for-light {
-    display: none;
-  }
-}
 
 /* Pencil outlines: see scripts/draw.mjs */
 .framed {
@@ -483,7 +475,7 @@ button.tag:hover {
   width: 100%;
   /* Tall enough for the highest peak, which grows with the width of the screen. */
   height: max(430px, 23.8vw + 40px);
-  margin-top: -20px;
+  margin-top: 28px;
 }
 .landscape > svg {
   width: 100%;
@@ -500,13 +492,17 @@ button.tag:hover {
 :root[data-theme='dark'] .landscape .day {
   display: none;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .landscape .night {
-    display: inline;
-  }
-  :root:not([data-theme]) .landscape .day {
-    display: none;
-  }
+
+/* Page not found: the lake goes down to the mountains of the footer. */
+.lost .landscape {
+  height: max(542px, 30vw + 40px);
+  margin-top: 28px;
+}
+body:has(.lost) .footer {
+  margin-top: -84px;
+}
+body:has(.lost) .to-top {
+  display: none;
 }
 
 .families {
@@ -1256,8 +1252,7 @@ button.tag:hover {
 .card h2 {
   font-size: 1.6875rem;
 }
-.card .actions,
-.card .soon {
+.card .actions {
   margin-top: auto;
   padding-top: 4px;
 }
@@ -1554,7 +1549,7 @@ button.tag:hover {
 .to-top {
   position: absolute;
   left: 50%;
-  top: -14px;
+  top: -62px;
   z-index: 1;
   margin-left: -25px;
   background: var(--card);
@@ -1727,7 +1722,20 @@ button.tag:hover {
   }
   .landscape {
     height: 300px;
-    margin-top: 0;
+    margin-top: 28px;
+  }
+  .lost .landscape {
+    height: 336px;
+    margin-top: 40px;
+  }
+  .lost .berth {
+    transform: translate(-150px, 14px);
+  }
+  .lost .wide-only {
+    display: none;
+  }
+  body:has(.lost) .footer {
+    margin-top: -56px;
   }
   .families {
     gap: 12px;
@@ -1814,9 +1822,31 @@ button.tag:hover {
   }
   .page {
     flex-direction: column;
-    align-items: flex-start;
-    gap: 24px;
-    padding: 20px;
+    align-items: stretch;
+    gap: 16px;
+    padding: 18px;
+  }
+  .page .body {
+    gap: 12px;
+  }
+  .page .body > p {
+    font-size: 1.0625rem;
+  }
+  .page h3 {
+    font-size: 1.625rem;
+  }
+  .page h3 img {
+    max-width: 170px !important;
+  }
+  /* Short cards: the outside links are on the page of the project. */
+  .page .external,
+  .card .external {
+    display: none;
+  }
+  .page .button,
+  .card .button {
+    padding: 9px 18px;
+    font-size: 1rem;
   }
   .page .sketch {
     width: 100%;
@@ -1824,7 +1854,11 @@ button.tag:hover {
   .bar {
     gap: 20px;
   }
-  .book + .bar .thumb:not([aria-current]) {
+  .book + .bar {
+    margin-top: 18px;
+  }
+  /* Only the open project, centred between the arrows. */
+  .thumbs li:not(:has([aria-current])) {
     display: none;
   }
   .marquee .split {

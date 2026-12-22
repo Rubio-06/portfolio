@@ -62,6 +62,7 @@ const jsonLd = {
                 {ui.projects.code}
               </External>
             )}
+            {data.status === 'soon' && <p class="soon">{ui.projects.soon}</p>}
           </div>
         </div>
         <LiveSketch name={data.sketch} morph={`project-${slug(project)}`} />

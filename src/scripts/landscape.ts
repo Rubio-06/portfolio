@@ -16,6 +16,9 @@ export const initLandscape = (signal: AbortSignal) => {
     ease: 'power1.inOut',
   });
 
+  // Page not found: the zero, sun or moon, rises out of the lake.
+  gsap.from(all('.rise'), { y: 190, duration: 2.2, ease: 'power2.out' });
+
   // Slow loops, one timeline so that they stop together when the hero is out of sight.
   const loop = { repeat: -1, yoyo: true, ease: 'sine.inOut' } as const;
   const life = gsap.timeline();
@@ -24,7 +27,7 @@ export const initLandscape = (signal: AbortSignal) => {
     life.fromTo(
       ray,
       { scale: odd ? 0.93 : 1.05 },
-      { scale: odd ? 1.05 : 0.93, svgOrigin: '1160 86', duration: 1.6, ...loop },
+      { scale: odd ? 1.05 : 0.93, svgOrigin: originOf(ray), duration: 1.6, ...loop },
       0,
     );
   }
@@ -46,6 +49,14 @@ export const initLandscape = (signal: AbortSignal) => {
       0,
     );
   }
+  all('.digit').forEach((digit, index) => {
+    life.fromTo(
+      digit,
+      { rotation: index ? 0.8 : -0.8 },
+      { rotation: index ? -0.8 : 0.8, svgOrigin: originOf(digit), duration: 3.2, ...loop },
+      0,
+    );
+  });
   all('.tree').forEach((tree, index) => {
     life.fromTo(
       tree,

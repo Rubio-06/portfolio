@@ -13,24 +13,22 @@ const ui = t(lang).projects;
 const page = hasPage(project);
 ---
 
-{page || data.site || data.repo ? (
-  <div class="actions">
-    {page && (
-      <a class="button" href={url('projects', lang, slug(project))}>
-        {ui.discover}
-      </a>
-    )}
-    {data.site && (
-      <External class={page ? 'button outline' : 'button'} href={data.site} lang={lang}>
-        {data.logo ? ui.visit : ui.try}
-      </External>
-    )}
-    {data.repo && (
-      <External class="button outline" href={data.repo} lang={lang}>
-        {ui.code}
-      </External>
-    )}
-  </div>
-) : (
-  <p class="soon">{ui.soon}</p>
-)}
+{/* On a phone, only the way to the page of the project is kept: the other links are on it. */}
+<div class="actions">
+  {page && (
+    <a class="button" href={url('projects', lang, slug(project))}>
+      {ui.discover}
+    </a>
+  )}
+  {data.site && (
+    <External class={page ? 'button outline' : 'button'} href={data.site} lang={lang}>
+      {data.logo ? ui.visit : ui.try}
+    </External>
+  )}
+  {data.repo && (
+    <External class="button outline" href={data.repo} lang={lang}>
+      {ui.code}
+    </External>
+  )}
+  {data.status === 'soon' && <p class="soon">{ui.soon}</p>}
+</div>

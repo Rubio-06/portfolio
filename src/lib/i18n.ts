@@ -8,6 +8,7 @@ const ROUTES = {
   articles: { fr: '/articles', en: '/en/articles' },
   contact: { fr: '/contact', en: '/en/contact' },
   thanks: { fr: '/merci', en: '/en/thanks' },
+  notFound: { fr: '/404', en: '/en/404' },
   notice: { fr: '/mentions-legales', en: '/en/legal-notice' },
   privacy: { fr: '/confidentialite', en: '/en/privacy' },
   cookies: { fr: '/cookies', en: '/en/cookies' },
@@ -218,7 +219,12 @@ const fr = {
     text: 'Merci, je vous réponds dès que possible.',
     back: "Retour à l'accueil",
   },
-  notFound: { title: 'Page introuvable', text: "Cette adresse n'existe pas ou n'existe plus." },
+  notFound: {
+    title: 'Page introuvable',
+    heading: ['Cette page', 'a pris le large.'],
+    text: ["L'adresse n'existe pas, ou n'existe plus.", 'Le plus simple est de rentrer au port.'],
+    projects: 'Voir les projets',
+  },
   legal: { updated: 'Mise à jour le' },
 };
 
@@ -409,7 +415,12 @@ const en: typeof fr = {
     text: 'Thank you, I will reply as soon as I can.',
     back: 'Back to the home page',
   },
-  notFound: { title: 'Page not found', text: 'This address does not exist or no longer exists.' },
+  notFound: {
+    title: 'Page not found',
+    heading: ['This page', 'has set sail.'],
+    text: ['The address does not exist, or no longer exists.', 'Best to head back to port.'],
+    projects: 'See the projects',
+  },
   legal: { updated: 'Updated on' },
 };
 

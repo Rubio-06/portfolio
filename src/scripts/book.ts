@@ -2,6 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { startLive } from './live';
 import { onSwipe } from './swipe';
+import { onWheel } from './wheel';
 
 export const initBook = (signal: AbortSignal, calm: boolean) => {
   const root = document.querySelector<HTMLElement>('[data-book]');
@@ -96,6 +97,15 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
     thumb.addEventListener('click', () => show(index, index > current ? 1 : -1), { signal });
   });
   onSwipe(root, step, signal);
+  onWheel(
+    root,
+    (direction) => {
+      if (!pages[current + direction]) return false;
+      step(direction);
+      return true;
+    },
+    signal,
+  );
 
   markThumb();
   if (calm) return;

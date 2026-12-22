@@ -1,6 +1,7 @@
 /* Colours of the two themes. After a change, run "pnpm draw": the drawings use them too. */
 :root {
-  color-scheme: light dark;
+  /* Light by default, dark on request: see the button of the header. */
+  color-scheme: light;
   --bg: light-dark(#f7efe5, #4c392d);
   --soft: light-dark(#efe2d2, #574235);
   --card: light-dark(#fcf7f0, #5d483a);
@@ -34,10 +35,6 @@
   --foot-text: light-dark(#fbf1e5, #fbf1e5);
   --foot-muted: light-dark(#e3cdb7, #e0cdb9);
   --foot-line: light-dark(#8a6850, #735b4a);
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
 }
 
 :root[data-theme='dark'] {

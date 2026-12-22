@@ -141,29 +141,101 @@ const bezierY = (P, x) => {
   return P[3][1];
 };
 
+const sun = (g, x, y, size) => {
+  g.circle(x, y, size, { strokeWidth: 1.6 }, undefined, 'var(--star)');
+  for (let i = 0; i < 14; i++) {
+    const a = (i * Math.PI) / 7 + 0.1;
+    const r = size / 2 + 14;
+    const q = r + (i % 2 ? 9 : 20);
+    g.open('ray', ` data-odd="${i % 2}" data-origin="${x} ${y}"`);
+    g.line([x + Math.cos(a) * r, y + Math.sin(a) * r, x + Math.cos(a) * q, y + Math.sin(a) * q], {
+      strokeWidth: 1.6,
+    });
+    g.close();
+  }
+};
+
+const bird = (g, x, y) => {
+  g.open('bird').curve(`M${x} ${y}q10 -12 18 0q9 -12 18 0`, { strokeWidth: 1.5, roughness: 0.6 });
+  g.close();
+};
+
+const twinkle = (g, x, y) => {
+  g.open('twinkle');
+  g.line([x - 6, y, x + 6, y], { strokeWidth: 1.2 }, 'var(--star)');
+  g.line([x, y - 6, x, y + 6], { strokeWidth: 1.2 }, 'var(--star)');
+  g.close();
+};
+
+const wave = (g, x, y, w) => {
+  g.open('wave').curve(`M${x} ${y}q${w / 8} -5 ${w / 4} 0t${w / 4} 0t${w / 4} 0t${w / 4} 0`, {
+    strokeWidth: 1.2,
+    roughness: 0.5,
+  });
+  g.close();
+};
+
+const boat = (g, x, y) => {
+  const at = (points) => points.map(([u, v]) => [x + u, y + v]);
+  g.open('boat', ` data-origin="${x} ${y + 18}"`);
+  g.line([x, y + 2, x, y - 86], { strokeWidth: 2.6, roughness: 0.4 });
+  g.open('flag', ` data-origin="${x} ${y - 78}"`).poly(
+    at([
+      [0, -84],
+      [20, -78],
+      [0, -72],
+      [0, -84],
+    ]),
+    'var(--star)',
+    { strokeWidth: 1.1, roughness: 0.4 },
+  );
+  g.close();
+  g.poly(
+    at([
+      [5, -68],
+      [5, -10],
+      [46, -10],
+      [5, -68],
+    ]),
+    'var(--sail)',
+    { roughness: 0.7 },
+  );
+  g.poly(
+    at([
+      [-5, -58],
+      [-5, -10],
+      [-34, -10],
+      [-5, -58],
+    ]),
+    'var(--sail)',
+    { roughness: 0.7 },
+  );
+  g.line([x - 36, y - 6, x + 50, y - 6], { strokeWidth: 1.8, roughness: 0.5 });
+  g.poly(
+    at([
+      [-48, 0],
+      [56, 0],
+      [38, 18],
+      [-32, 18],
+      [-48, 0],
+    ]),
+    'var(--hill-4)',
+    { roughness: 0.7 },
+  );
+  g.close();
+};
+
 const landscape = () => {
   const g = new Drawing();
   seed = 41;
   g.open('layer sky', ' data-depth="0.3"').open('day');
-  g.circle(1160, 86, 104, { strokeWidth: 1.6 }, undefined, 'var(--star)');
-  for (let i = 0; i < 14; i++) {
-    const a = (i * Math.PI) / 7 + 0.1;
-    const r = 66;
-    const q = r + (i % 2 ? 9 : 20);
-    g.open('ray', ` data-odd="${i % 2}"`);
-    g.line(
-      [1160 + Math.cos(a) * r, 86 + Math.sin(a) * r, 1160 + Math.cos(a) * q, 86 + Math.sin(a) * q],
-      { strokeWidth: 1.6 },
-    );
-    g.close();
-  }
+  sun(g, 1160, 86, 104);
   for (const [x, y] of [
     [790, 60],
     [840, 84],
     [760, 96],
   ]) {
-    g.open('bird').curve(`M${x} ${y}q10 -12 18 0q9 -12 18 0`, { strokeWidth: 1.5, roughness: 0.6 });
-    g.close();
+    bird(g, x, y);
   }
   g.close().open('night');
   g.circle(1160, 86, 104, { strokeWidth: 1.6 }, undefined, 'var(--star)');
@@ -175,10 +247,7 @@ const landscape = () => {
     [860, 110],
     [700, 70],
   ]) {
-    g.open('twinkle');
-    g.line([x - 6, y, x + 6, y], { strokeWidth: 1.2 }, 'var(--star)');
-    g.line([x, y - 6, x, y + 6], { strokeWidth: 1.2 }, 'var(--star)');
-    g.close();
+    twinkle(g, x, y);
   }
   g.close().close();
 
@@ -308,61 +377,11 @@ const landscape = () => {
     [1040, 386, 60],
     [380, 404, 50],
   ]) {
-    g.open('wave').curve(`M${x} ${y}q${w / 8} -5 ${w / 4} 0t${w / 4} 0t${w / 4} 0t${w / 4} 0`, {
-      strokeWidth: 1.2,
-      roughness: 0.5,
-    });
-    g.close();
+    wave(g, x, y, w);
   }
   g.close();
 
-  g.open('boat', ' data-origin="700 394"');
-  const at = (points) => points.map(([u, v]) => [700 + u, 376 + v]);
-  g.line([700, 378, 700, 290], { strokeWidth: 2.6, roughness: 0.4 });
-  g.open('flag', ' data-origin="700 298"').poly(
-    at([
-      [0, -84],
-      [20, -78],
-      [0, -72],
-      [0, -84],
-    ]),
-    'var(--star)',
-    { strokeWidth: 1.1, roughness: 0.4 },
-  );
-  g.close();
-  g.poly(
-    at([
-      [5, -68],
-      [5, -10],
-      [46, -10],
-      [5, -68],
-    ]),
-    'var(--sail)',
-    { roughness: 0.7 },
-  );
-  g.poly(
-    at([
-      [-5, -58],
-      [-5, -10],
-      [-34, -10],
-      [-5, -58],
-    ]),
-    'var(--sail)',
-    { roughness: 0.7 },
-  );
-  g.line([664, 370, 750, 370], { strokeWidth: 1.8, roughness: 0.5 });
-  g.poly(
-    at([
-      [-48, 0],
-      [56, 0],
-      [38, 18],
-      [-32, 18],
-      [-48, 0],
-    ]),
-    'var(--hill-4)',
-    { roughness: 0.7 },
-  );
-  g.close();
+  boat(g, 700, 376);
 
   g.open('shore');
   g.path('M-20 372C120 356 260 372 420 440L-20 440Z', 'var(--hill-4)');
@@ -422,6 +441,174 @@ const landscape = () => {
   }
   g.close();
   return g.svg('0 0 1440 440', ' preserveAspectRatio="xMidYMax slice"');
+};
+
+/** Page not found: a 404 standing in the lake, the sun or the moon as its zero. */
+const lost = () => {
+  const g = new Drawing();
+  seed = 700;
+  const outline = (points) => `M${points.map((p) => p.join(' ')).join('L')}`;
+  g.open('day');
+  for (const [x, y] of [
+    [1050, 90],
+    [1100, 114],
+    [1020, 126],
+  ])
+    bird(g, x, y);
+  g.close().open('night');
+  for (const [x, y] of [
+    [140, 170],
+    [300, 150],
+    [560, 150],
+    [1010, 60],
+    [1120, 130],
+    [1250, 80],
+    [1340, 150],
+  ])
+    twinkle(g, x, y);
+  g.close();
+
+  const far = [
+    [-20, 300],
+    [120, 226],
+    [220, 268],
+    [380, 170],
+    [500, 240],
+    [640, 206],
+    [780, 262],
+    [930, 190],
+    [1060, 250],
+    [1220, 164],
+    [1340, 236],
+    [1460, 200],
+  ];
+  g.path(`${outline(far)}L1460 520L-20 520Z`, 'var(--hill-1)');
+  g.open('ridge').put(generator.linearPath(far, opt()));
+  g.close();
+  for (const shadow of [
+    [
+      [380, 170],
+      [500, 240],
+      [506, 320],
+      [424, 296],
+    ],
+    [
+      [930, 190],
+      [1060, 250],
+      [1066, 330],
+      [968, 300],
+    ],
+    [
+      [1220, 164],
+      [1340, 236],
+      [1346, 320],
+      [1262, 290],
+    ],
+  ])
+    g.hatch(shadow);
+  const near = [
+    [-20, 366],
+    [200, 330],
+    [460, 356],
+    [760, 372],
+    [1080, 340],
+    [1300, 362],
+    [1460, 338],
+  ];
+  g.path(`${outline(near)}L1460 520L-20 520Z`, 'var(--hill-2)');
+  g.put(generator.curve(near, opt()));
+
+  g.open('rise').open('day');
+  sun(g, 720, 300, 230);
+  g.close().open('night');
+  g.circle(720, 300, 230, { strokeWidth: 1.8 }, undefined, 'var(--star)');
+  g.close().close();
+
+  const four = (x, y, angle) => {
+    const turn = (angle * Math.PI) / 180;
+    const place = (points) =>
+      points.map(([u, v]) => {
+        const [dx, dy] = [u - 80, v - 230];
+        return [
+          x + 80 + dx * Math.cos(turn) - dy * Math.sin(turn),
+          y + 230 + dx * Math.sin(turn) + dy * Math.cos(turn),
+        ];
+      });
+    const outer = place([
+      [94, 0],
+      [134, 0],
+      [134, 146],
+      [166, 146],
+      [166, 184],
+      [134, 184],
+      [134, 270],
+      [92, 270],
+      [92, 184],
+      [0, 184],
+      [0, 148],
+      [94, 0],
+    ]);
+    const hole = place([
+      [92, 66],
+      [42, 146],
+      [92, 146],
+      [92, 66],
+    ]);
+    g.open('digit', ` data-origin="${x + 113} ${y + 240}"`);
+    // The hole is drawn the other way round, so that it stays empty.
+    g.path(`${outline(outer)}Z${outline(hole)}Z`, 'var(--accent)');
+    g.put(generator.linearPath(outer, opt({ strokeWidth: 1.8, roughness: 1 })));
+    g.put(generator.linearPath(hole, opt({ strokeWidth: 1.6, roughness: 0.9 })));
+    g.close();
+  };
+  four(392, 168, -5);
+  four(884, 172, 4);
+
+  g.path('M-20 404L1460 404L1460 600L-20 600Z', 'var(--lake)');
+  g.line([-20, 404, 1460, 404], {});
+  for (const [x, y, w] of [
+    [436, 416, 130],
+    [640, 418, 160],
+    [930, 417, 130],
+    [460, 438, 70],
+    [700, 440, 90],
+    [990, 444, 70],
+    [600, 470, 80],
+    [830, 486, 60],
+    [380, 486, 60],
+  ])
+    wave(g, x, y, w);
+
+  // The way the boat has come, looking for its route. Its end is hidden on narrow screens.
+  const dots =
+    'fill="none" stroke="var(--ink-line)" stroke-width="2.2" stroke-dasharray="3 11" stroke-linecap="round"';
+  g.body += `<path d="M300 486C420 452 500 506 600 488S690 430 760 462S800 520 700 508S820 472 930 482" ${dots}/>`;
+  g.body += `<path class="wide-only" d="M944 482C990 483 1050 484 1086 472" ${dots}/>`;
+  g.open('berth');
+  boat(g, 1150, 456);
+  g.close();
+
+  g.path('M-20 440C100 420 210 440 330 520L400 600L-20 600Z', 'var(--hill-4)');
+  g.path('M1460 446C1390 440 1320 470 1270 520L1210 600L1460 600Z', 'var(--hill-4)');
+  for (const [x, y, h] of [
+    [34, 440, 150],
+    [92, 438, 108],
+    [146, 446, 84],
+    [198, 460, 64],
+    [1404, 456, 120],
+    [1352, 472, 84],
+  ])
+    pine(g, x, y, h);
+  for (const [x, y] of [
+    [64, 440],
+    [120, 441],
+    [172, 452],
+    [232, 474],
+    [1380, 464],
+    [1326, 486],
+  ])
+    grass(g, x, y, 13);
+  return g.svg('0 0 1440 600', ' preserveAspectRatio="xMidYMax slice"');
 };
 
 /* Project and article sketches ------------------------------------------ */
@@ -805,6 +992,7 @@ const paint = (svg, theme) => svg.replace(/var\(--([\w-]+)\)/g, (_, name) => tok
 await mkdir('src/drawings', { recursive: true });
 await mkdir('public/assets/drawings', { recursive: true });
 await writeFile('src/drawings/landscape.svg', `${landscape()}\n`);
+await writeFile('src/drawings/lost.svg', `${lost()}\n`);
 for (const [name, draw] of Object.entries(sketches)) {
   seed = 121 + name.length;
   const g = new Drawing();
@@ -847,11 +1035,6 @@ ${frames('light')}
 }
 :root[data-theme='dark'] {
 ${frames('dark')}
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-${frames('dark').replace(/^/gm, '  ')}
-  }
 }
 `,
 );
