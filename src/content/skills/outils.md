@@ -1,6 +1,6 @@
 ---
 title: Qualité et déploiement
-items: [Git, CI/CD, GitHub Actions, Docker, Coolify, Nginx, Turborepo, pnpm, Vitest, ESLint]
+items: [Git, GitHub, CI/CD, GitHub Actions, Docker, Coolify, Nginx, Turborepo, pnpm, Vitest, ESLint]
 order: 4
 ---
 
