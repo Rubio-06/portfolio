@@ -17,12 +17,20 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
       ease: 'power1.inOut',
     });
 
+  /** Ends the movement at once: only the current card is left, back in its place. */
+  const settle = () => {
+    turning?.progress(1, true).kill();
+    turning = undefined;
+    pages.forEach((page, index) => page.classList.toggle('on', index === current));
+    gsap.set(pages, { clearProps: 'transform,zIndex' });
+  };
+
   const show = (index: number, direction: 1 | -1) => {
     const next = (index + pages.length) % pages.length;
     const from = pages[current];
     const to = pages[next];
     if (!from || !to || from === to) return;
-    turning?.progress(1);
+    settle();
     thumbs.forEach((thumb, position) => {
       if (position === next) thumb.setAttribute('aria-current', 'true');
       else thumb.removeAttribute('aria-current');
@@ -34,22 +42,28 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
       return;
     }
 
-    // Forward, the sheet on top turns away. Backward, the previous one comes back over it.
-    const moving = direction === 1 ? from : to;
-    gsap.set(moving, { zIndex: 2 });
+    // Forward, the card on top slides out and goes back under the pile.
+    // Backward, the previous one comes out from under it and lands on top.
+    const aside = { xPercent: -104, x: 0, y: 0, rotation: -4 };
+    const under = { xPercent: 0, x: 22, y: 13, rotation: 0 };
+    const top = { xPercent: 0, x: 0, y: 0, rotation: 0 };
     turning = gsap.timeline({
-      onComplete: () => {
-        from.classList.remove('on');
-        gsap.set([from, to], { clearProps: 'transform,zIndex' });
-      },
+      onComplete: settle,
     });
-    const away = { rotationY: -105, rotationZ: -2 };
-    const flat = { rotationY: 0, rotationZ: 0 };
     if (direction === 1) {
-      turning.fromTo(moving, flat, { ...away, duration: 0.75, ease: 'power2.in' });
-      turning.add(drawSketch(to), 0.35);
+      turning
+        .set(from, { zIndex: 2 })
+        .fromTo(from, top, { ...aside, duration: 0.42, ease: 'power2.inOut' })
+        .set(from, { zIndex: -1 })
+        .to(from, { ...under, duration: 0.42, ease: 'power2.inOut' })
+        .fromTo(to, under, { ...top, duration: 0.42 }, 0.12)
+        .add(drawSketch(to), 0.2);
     } else {
-      turning.fromTo(moving, away, { ...flat, duration: 0.75, ease: 'power2.out' });
+      turning
+        .set(to, { zIndex: -1 })
+        .fromTo(to, under, { ...aside, duration: 0.42, ease: 'power2.inOut' })
+        .set(to, { zIndex: 2 })
+        .to(to, { ...top, duration: 0.42, ease: 'power2.inOut' });
     }
   };
 

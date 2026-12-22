@@ -676,7 +676,7 @@ button.tag:hover {
   position: relative;
   margin-top: 44px;
   padding: 0 26px 34px 0;
-  perspective: 2200px;
+  isolation: isolate;
 }
 .sheet {
   position: absolute;
@@ -699,7 +699,6 @@ button.tag:hover {
 .pages {
   position: relative;
   display: grid;
-  transform-style: preserve-3d;
 }
 .page {
   grid-area: 1 / 1;
@@ -707,8 +706,6 @@ button.tag:hover {
   align-items: center;
   gap: 52px;
   padding: 44px;
-  transform-origin: left center;
-  backface-visibility: hidden;
 }
 .page:not(.on) {
   visibility: hidden;
