@@ -1,6 +1,6 @@
 ---
 title: API et données
-items: [Node.js, Hono, WebSocket, SQL, PostgreSQL, NoSQL, MongoDB, Mongoose, Drizzle ORM, Zod, Better Auth, Resend]
+items: [Node.js, Hono, WebSocket, PostgreSQL, NoSQL, MongoDB, Mongoose, Drizzle ORM, Zod, Better Auth, Resend]
 order: 2
 ---
 

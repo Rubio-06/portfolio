@@ -1,10 +1,6 @@
 ---
 title: Interfaces web
 items:
-  - TypeScript
-  - JavaScript
-  - HTML
-  - CSS
   - Tailwind CSS
   - React
   - Astro
