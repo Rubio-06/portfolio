@@ -12,3 +12,6 @@ export const getArticles = async () =>
 
 export const getSkills = async () =>
   (await getCollection('skills')).sort((a, b) => a.data.order - b.data.order);
+
+export const getCareer = async () =>
+  (await getCollection('career')).sort((a, b) => a.data.order - b.data.order);

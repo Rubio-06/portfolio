@@ -39,4 +39,14 @@ const skills = defineCollection({
   schema: z.object({ title: z.string(), items: z.array(z.string()).min(1), order: z.number() }),
 });
 
-export const collections = { projects, articles, skills };
+const career = defineCollection({
+  loader: markdown('career'),
+  schema: z.object({
+    title: z.string(),
+    place: z.string(),
+    period: z.string(),
+    order: z.number(),
+  }),
+});
+
+export const collections = { projects, articles, skills, career };

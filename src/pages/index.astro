@@ -2,12 +2,16 @@
 import { render } from 'astro:content';
 import ProjectList from '../components/ProjectList.astro';
 import Layout from '../layouts/Layout.astro';
-import { getProjects, getSkills } from '../lib/content';
+import { getCareer, getProjects, getSkills } from '../lib/content';
 import { KITSUNIT, SITE } from '../lib/site';
 
 const projects = await getProjects();
 const skills = await Promise.all(
   (await getSkills()).map(async (skill) => ({ ...skill.data, ...(await render(skill)) })),
+);
+
+const career = await Promise.all(
+  (await getCareer()).map(async (step) => ({ ...step.data, ...(await render(step)) })),
 );
 
 const url = new URL('/', Astro.site).href;
@@ -22,6 +26,7 @@ const jsonLd = {
       url,
       email: SITE.email,
       jobTitle: SITE.role,
+      sameAs: [SITE.linkedin, SITE.github],
       knowsAbout: skills.flatMap((skill) => skill.items),
       worksFor: { '@type': 'Organization', name: KITSUNIT.name, url: KITSUNIT.url },
     },
@@ -37,10 +42,11 @@ const jsonLd = {
       maquette à la mise en ligne.
     </p>
     <p>
-      Je travaille surtout en TypeScript, côté interface comme côté serveur. J'ai fondé{' '}
+      Je travaille surtout en TypeScript, côté interface comme côté serveur. Après un BTS SIO option
+      SLAM et une alternance de développeur web, j'ai fondé{' '}
       <a href={KITSUNIT.url}>{KITSUNIT.name}</a>, ma micro-entreprise de développement. À côté,
-      j'aime le jeu vidéo, la 3D et la création de contenu, et j'en tire souvent mes projets
-      personnels.
+      j'aime le jeu vidéo, la 3D, la création de contenu, le dessin, la musique et le bricolage
+      électronique.
     </p>
     {SITE.openToWork && (
       <p>
@@ -70,6 +76,23 @@ const jsonLd = {
         </div>
       ))}
     </div>
+  </section>
+
+  <section id="parcours">
+    <h2>Parcours</h2>
+    <div class="skills">
+      {career.map(({ title, place, period, Content }) => (
+        <div>
+          <h3>{title}</h3>
+          <p class="meta">{`${period} · ${place}`}</p>
+          <Content />
+        </div>
+      ))}
+    </div>
+    <p>
+      <strong>Langues :</strong> français (langue maternelle) et anglais (B1, à l'aise à l'oral
+      comme à l'écrit).
+    </p>
   </section>
 
   <section>

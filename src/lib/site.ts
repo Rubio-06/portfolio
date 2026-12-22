@@ -5,7 +5,10 @@ export const SITE = {
     'Rubio Abela, développeur web et applications en France, fondateur de KitsunIT : compétences, projets et contact.',
   email: 'contact@rubio-abela.fr',
   /** Shown on the home page. Set to '' once a job is found. */
-  openToWork: 'Je cherche actuellement un poste de développeur.',
+  openToWork:
+    'Je cherche un poste de développeur web junior à Lyon ou Annecy, disponible immédiatement.',
+  linkedin: 'https://www.linkedin.com/in/rubio-abela',
+  github: 'https://github.com/Rubio-06',
 } as const;
 
 export const KITSUNIT = {
@@ -15,6 +18,7 @@ export const KITSUNIT = {
 
 export const NAV = [
   { href: '/#competences', label: 'Compétences' },
+  { href: '/#parcours', label: 'Parcours' },
   { href: '/projets', label: 'Projets' },
   { href: '/articles', label: 'Articles' },
   { href: '/contact', label: 'Contact' },

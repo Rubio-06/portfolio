@@ -16,6 +16,7 @@ pnpm format && pnpm lint && pnpm check && pnpm build
 | Contenu                                        | Emplacement                 |
 | ---------------------------------------------- | --------------------------- |
 | Compétences                                    | `src/content/skills/*.md`   |
+| Parcours                                       | `src/content/career/*.md`   |
 | Projets                                        | `src/content/projects/*.md` |
 | Articles                                       | `src/content/articles/*.md` |
 | Nom, métier, recherche de poste, lien KitsunIT | `src/lib/site.ts`           |
