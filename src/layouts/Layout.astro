@@ -42,7 +42,7 @@ const {
 } = Astro.props;
 
 const ui = t(lang);
-const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}, ${ui.role}`;
+const fullTitle = title ? `${title} | ${SITE.name}` : ui.siteTitle;
 // A page missing in one language sends to the list it belongs to.
 const address = (code: Lang) => url(route, code, langs.includes(code) ? child : undefined);
 const alternates = { fr: address('fr'), en: address('en') };

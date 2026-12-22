@@ -26,6 +26,7 @@ export const formatDate = (date: Date, lang: Lang): string =>
 const fr = {
   locale: 'fr_FR',
   role: 'Développeur web junior',
+  siteTitle: 'Rubio Abela, développeur web junior à Lyon et Annecy',
   siteDescription:
     'Rubio Abela, développeur web junior entre Lyon et Annecy, disponible immédiatement : compétences, parcours, projets et CV.',
   skip: 'Aller au contenu',
@@ -212,6 +213,7 @@ const fr = {
 const en: typeof fr = {
   locale: 'en_GB',
   role: 'Junior web developer',
+  siteTitle: 'Rubio Abela, junior web developer in Lyon and Annecy',
   siteDescription:
     'Rubio Abela, junior web developer between Lyon and Annecy, France, available immediately: skills, background, projects and resume.',
   skip: 'Skip to content',

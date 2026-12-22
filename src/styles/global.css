@@ -192,6 +192,9 @@ h3 {
 }
 
 .button {
+  /* Readable even if the drawn shape is missing. */
+  background: linear-gradient(var(--accent), var(--accent)) center / calc(100% - 6px)
+    calc(100% - 6px) no-repeat;
   position: relative;
   isolation: isolate;
   display: inline-block;
@@ -218,6 +221,7 @@ h3 {
   transition: translate 0.18s ease-out;
 }
 .button.outline {
+  background: none;
   color: var(--accent);
 }
 .button.outline::before {
@@ -1175,7 +1179,7 @@ button.tag:hover {
   flex: 1;
   min-width: 0;
 }
-.columns aside {
+.columns .side {
   flex: none;
   width: 290px;
 }
@@ -1712,7 +1716,7 @@ button.tag:hover {
     gap: 34px;
   }
   .about > :first-child,
-  .columns aside,
+  .columns .side,
   .contact > :first-child {
     width: auto;
   }
