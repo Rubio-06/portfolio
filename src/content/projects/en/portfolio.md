@@ -2,7 +2,7 @@
 title: Portfolio
 description: 'This website: a hand-drawn world, animations, two languages, all hosted on my own server.'
 sketch: portfolio
-skills: [astro, typescript, gsap, coolify, vps, docker]
+skills: [astro, typescript, gsap, coolify, docker]
 setting: personal
 access: public
 status: online

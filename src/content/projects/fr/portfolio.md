@@ -2,7 +2,7 @@
 title: Portfolio
 description: 'Ce site : un univers dessiné, des animations, deux langues, et le tout hébergé sur mon serveur.'
 sketch: portfolio
-skills: [astro, typescript, gsap, coolify, vps, docker]
+skills: [astro, typescript, gsap, coolify, docker]
 setting: personal
 access: public
 status: online
