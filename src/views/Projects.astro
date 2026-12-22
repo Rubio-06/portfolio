@@ -1,0 +1,108 @@
+---
+import Filters from '../components/Filters.astro';
+import ProjectActions from '../components/ProjectActions.astro';
+import ProjectTitle from '../components/ProjectTitle.astro';
+import Sketch from '../components/Sketch.astro';
+import SkillTags from '../components/SkillTags.astro';
+import Layout from '../layouts/Layout.astro';
+import { getProjects, getSkills, skillName, slug } from '../lib/content';
+import { t, type Lang } from '../lib/i18n';
+import { KITSUNIT } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const projects = await getProjects(lang);
+const used = new Set(projects.flatMap(({ data }) => data.skills));
+const tags = (await getSkills())
+  .filter(({ id }) => used.has(id))
+  .map((skill) => ({ value: skill.id, label: skillName(skill, lang) }));
+const years = [...new Set(projects.map(({ data }) => data.year))].sort((a, b) => b - a);
+const settings = [...new Set(projects.map(({ data }) => data.setting))];
+---
+
+<Layout
+  lang={lang}
+  route="projects"
+  title={ui.projects.title}
+  description={ui.projects.description}
+>
+  <section class="section top">
+    <div class="wide">
+      <h1>{ui.projects.title}</h1>
+      <p class="intro">{ui.projects.intro}</p>
+      <Filters
+        lang={lang}
+        tag="skill"
+        tags={tags}
+        count={projects.length}
+        words={ui.projects.count}
+        selects={[
+          {
+            name: 'year',
+            label: ui.filters.year,
+            all: ui.filters.allYears,
+            options: years.map((year) => ({ value: String(year), label: String(year) })),
+          },
+          {
+            name: 'setting',
+            label: ui.filters.setting,
+            all: ui.filters.allSettings,
+            options: settings.map((id) => ({ value: id, label: ui.settings[id] })),
+          },
+          {
+            name: 'access',
+            label: ui.filters.access,
+            all: ui.filters.allAccess,
+            options: [
+              { value: 'public', label: ui.filters.public },
+              { value: 'private', label: ui.filters.private },
+            ],
+          },
+        ]}
+      />
+      <div class="grid" data-list>
+        {projects.map((project) => (
+          <article
+            class="card framed"
+            id={slug(project)}
+            data-item
+            data-skill={project.data.skills.join(' ')}
+            data-year={project.data.year}
+            data-setting={project.data.setting}
+            data-access={project.data.access}
+          >
+            <div class="sketch">
+              <Sketch name={project.data.sketch} loading="eager" />
+            </div>
+            <div class="body">
+              <ProjectTitle project={project} as="h2" logoWidth={170} />
+              <p>{project.data.description}</p>
+              <SkillTags skills={project.data.skills} lang={lang} />
+              <p class="muted small">
+                {ui.settings[project.data.setting]}, {ui.access[project.data.access]},{' '}
+                {project.data.year}
+              </p>
+              <ProjectActions project={project} lang={lang} />
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="note" data-none hidden>
+        {ui.projects.none}{' '}
+        <button class="link" type="button" data-reset>
+          {ui.filters.reset}
+        </button>
+      </p>
+      <p class="note">
+        {ui.projects.clients}{' '}
+        <a class="link" href={KITSUNIT.url}>
+          kitsunit.com
+        </a>
+        .
+      </p>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,23 @@
+---
+import { getSkills, skillName } from '../lib/content';
+import { url, type Lang } from '../lib/i18n';
+
+interface Props {
+  skills: string[];
+  lang: Lang;
+}
+const { skills, lang } = Astro.props;
+// The first ones only: the page of the project lists them all.
+const MAX = 4;
+const names = new Map((await getSkills()).map((skill) => [skill.id, skillName(skill, lang)]));
+---
+
+<ul class="tags">
+  {skills.slice(0, MAX).map((id) => (
+    <li>
+      <a class="tag" href={`${url('projects', lang)}?skill=${id}`}>
+        {names.get(id)}
+      </a>
+    </li>
+  ))}
+</ul>

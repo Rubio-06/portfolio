@@ -1,0 +1,42 @@
+- id: bac-sti2d
+  order: 1
+  period: { fr: '2024', en: '2024' }
+  title: { fr: 'Baccalauréat STI2D, option SIN', en: 'STI2D technology baccalaureate, SIN option' }
+  text:
+    {
+      fr: "Systèmes d'information et numérique.",
+      en: 'Information systems and digital technology.',
+    }
+  diploma: true
+  link:
+    {
+      fr: 'Lycée Édouard Branly, Lyon',
+      en: 'Lycée Édouard Branly, Lyon',
+      url: 'https://branly.etab.ac-lyon.fr',
+    }
+- id: bts-sio
+  order: 2
+  period: { fr: 2024 à 2026, en: 2024 to 2026 }
+  title: { fr: 'BTS SIO, option SLAM', en: 'BTS SIO, SLAM option' }
+  text:
+    fr: Solutions logicielles et applications métiers.
+    en: 'Two-year IT degree: software solutions and business applications.'
+  diploma: true
+  link: { fr: 'ISITECH, Lyon', en: 'ISITECH, Lyon', url: 'https://www.ecole-isitech.com' }
+- id: alternance-isitech
+  order: 3
+  period: { fr: Décembre 2024 à avril 2026, en: December 2024 to April 2026 }
+  title: { fr: Développeur web en alternance, en: Web developer apprentice }
+  text:
+    fr: "Plugins WordPress, refonte d'un site avec Astro et React, réinitialisation de postes en masse."
+    en: WordPress plugins, a website redesign with Astro and React, bulk reset of workstations.
+  link: { fr: 'ISITECH, Lyon', en: 'ISITECH, Lyon', url: 'https://www.ecole-isitech.com' }
+- id: kitsunit
+  order: 4
+  period: { fr: "Aujourd'hui", en: Today }
+  title: { fr: Fondateur de KitsunIT, en: Founder of KitsunIT }
+  text:
+    fr: Sites, applications et automatisations sur mesure, en micro-entreprise.
+    en: Custom websites, applications and automations, as a micro-business.
+  current: true
+  link: { fr: Visiter kitsunit.com, en: Visit kitsunit.com, url: 'https://www.kitsunit.com' }

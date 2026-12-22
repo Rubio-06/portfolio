@@ -1,0 +1,11 @@
+---
+name: Blender
+family: games
+icon: blender
+order: 4
+preview: true
+level: basics
+context:
+  fr: 'Pour créer un personnage en 3D.'
+  en: 'To create a 3D character.'
+---

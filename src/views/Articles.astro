@@ -1,0 +1,116 @@
+---
+import Filters from '../components/Filters.astro';
+import Sketch from '../components/Sketch.astro';
+import Layout from '../layouts/Layout.astro';
+import { getArticles, readingMinutes, slug } from '../lib/content';
+import { formatDate, t, url, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const articles = await getArticles(lang);
+const topics = [...new Set(articles.flatMap(({ data }) => data.tags))].sort();
+const years = [...new Set(articles.map(({ data }) => String(data.date.getUTCFullYear())))];
+const settings = [...new Set(articles.flatMap(({ data }) => data.setting ?? []))];
+---
+
+<Layout
+  lang={lang}
+  route="articles"
+  title={ui.articles.title}
+  description={ui.articles.description}
+  noindex={articles.length === 0}
+>
+  <section class="section top">
+    <div class="wide">
+      <h1>{ui.articles.title}</h1>
+      <p class="intro">{ui.articles.intro}</p>
+      {articles.length === 0 ? (
+        <div class="empty">
+          <div class="sketch">
+            <Sketch name="article" loading="eager" />
+          </div>
+          <div class="body">
+            <h2>{ui.articles.empty}</h2>
+            <a class="link" href={url('projects', lang)}>
+              {ui.articles.emptyLink}
+            </a>
+          </div>
+        </div>
+      ) : (
+        <>
+          <Filters
+            lang={lang}
+            tag="topic"
+            tags={topics.map((topic) => ({ value: topic, label: topic }))}
+            count={articles.length}
+            words={ui.articles.count}
+            selects={[
+              {
+                name: 'year',
+                label: ui.filters.year,
+                all: ui.filters.allYears,
+                options: years.map((year) => ({ value: year, label: year })),
+              },
+              {
+                name: 'setting',
+                label: ui.filters.setting,
+                all: ui.filters.allSettings,
+                options: settings.map((id) => ({ value: id, label: ui.settings[id] })),
+              },
+              {
+                name: 'sort',
+                label: ui.filters.sort,
+                options: [
+                  { value: '', label: ui.filters.newest },
+                  { value: 'oldest', label: ui.filters.oldest },
+                ],
+              },
+            ]}
+          />
+          <div class="posts" data-list>
+            {articles.map((article, index) => (
+              <article
+                class:list={['post', index === 0 && 'latest']}
+                data-item
+                data-topic={article.data.tags.join('|')}
+                data-year={article.data.date.getUTCFullYear()}
+                data-setting={article.data.setting}
+              >
+                <div class="sketch">
+                  <Sketch name="article" />
+                </div>
+                <div class="body">
+                  <h2>
+                    <a href={url('articles', lang, slug(article))}>{article.data.title}</a>
+                  </h2>
+                  <p>{article.data.description}</p>
+                  <ul class="tags">
+                    {article.data.tags.map((topic) => (
+                      <li class="tag">{topic}</li>
+                    ))}
+                  </ul>
+                  <p class="muted small">
+                    {formatDate(article.data.date, lang)}, {readingMinutes(article.body)}{' '}
+                    {ui.articles.minutes}
+                  </p>
+                  <span class="link" aria-hidden="true">
+                    {ui.articles.read}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p class="note" data-none hidden>
+            {ui.articles.none}{' '}
+            <button class="link" type="button" data-reset>
+              {ui.filters.reset}
+            </button>
+          </p>
+        </>
+      )}
+    </div>
+  </section>
+</Layout>

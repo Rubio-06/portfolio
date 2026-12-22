@@ -1,0 +1,45 @@
+/* Colours of the two themes. After a change, run "pnpm draw": the drawings use them too. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7efe5, #4c392d);
+  --soft: light-dark(#efe2d2, #574235);
+  --card: light-dark(#fcf7f0, #5d483a);
+  --ink: light-dark(#3a281d, #fbf1e5);
+  --muted: light-dark(#6b5444, #e0cdb9);
+  --stroke: light-dark(#8a6e59, #bfa48c);
+  --line: light-dark(#d8c4ae, #735b4a);
+  --accent: light-dark(#80502f, #f2cb9f);
+  --on-accent: light-dark(#fff9f1, #3c2b20);
+  --tint: light-dark(#e6d3be, #6a5343);
+  --chip: light-dark(#fffbf5, #fbf3e8);
+  --error: light-dark(#a3291c, #ffb9a8);
+  --shade: light-dark(rgb(58 40 29 / 0.62), rgb(40 27 18 / 0.62));
+
+  /* Landscape */
+  --sky: light-dark(#f2e4d3, #574235);
+  --star: light-dark(#e3a766, #f6e2c0);
+  --hill-1: light-dark(#dfc8b0, #6b5342);
+  --hill-2: light-dark(#c9a98a, #7f6450);
+  --hill-3: light-dark(#ad8767, #94755d);
+  --hill-4: light-dark(#6a4630, #3f2d22);
+  --lake: light-dark(#ead9c5, #a98a70);
+  --ink-line: light-dark(#4a3324, #ead5be);
+  --sail: light-dark(#fffbf5, #fbf3e8);
+  --trunk: light-dark(#7a5236, #a07a5c);
+  --pine: light-dark(#5f7145, #71854f);
+  --grass: light-dark(#8a9a66, #a9bb88);
+
+  /* Footer */
+  --foot: light-dark(#5b3d2a, #3f2d22);
+  --foot-text: light-dark(#fbf1e5, #fbf1e5);
+  --foot-muted: light-dark(#e3cdb7, #e0cdb9);
+  --foot-line: light-dark(#8a6850, #735b4a);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

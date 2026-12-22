@@ -1,0 +1,82 @@
+---
+import { render } from 'astro:content';
+import Sketch from '../components/Sketch.astro';
+import Layout from '../layouts/Layout.astro';
+import { readingMinutes, slug, type Article } from '../lib/content';
+import { formatDate, t, url, type Lang } from '../lib/i18n';
+import { SITE } from '../lib/site';
+
+interface Props {
+  article: Article;
+  lang: Lang;
+  langs: Lang[];
+}
+const { article, lang, langs } = Astro.props;
+const { data } = article;
+const ui = t(lang);
+const { Content } = await render(article);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: data.title,
+  description: data.description,
+  datePublished: data.date.toISOString(),
+  dateModified: (data.updated ?? data.date).toISOString(),
+  inLanguage: lang,
+  keywords: data.tags,
+  image: new URL('/og.png', Astro.site).href,
+  mainEntityOfPage: new URL(url('articles', lang, slug(article)), Astro.site).href,
+  author: { '@type': 'Person', name: SITE.name, url: new URL('/', Astro.site).href },
+};
+---
+
+<Layout
+  lang={lang}
+  route="articles"
+  child={slug(article)}
+  langs={langs}
+  title={data.title}
+  description={data.description}
+  type="article"
+  publishedAt={data.date}
+  jsonLd={jsonLd}
+>
+  <section class="section top">
+    <article class="reading">
+      <a class="link" href={url('articles', lang)}>
+        {ui.articles.back}
+      </a>
+      <h1>{data.title}</h1>
+      <p class="muted small">
+        <time datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date, lang)}</time>,{' '}
+        {readingMinutes(article.body)} {ui.articles.minutes}
+      </p>
+      <ul class="tags">
+        {data.tags.map((topic) => (
+          <li>
+            <a class="tag" href={`${url('articles', lang)}?topic=${encodeURIComponent(topic)}`}>
+              {topic}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="sketch">
+        <Sketch name="article" loading="eager" />
+      </div>
+      <p class="lead">{data.description}</p>
+      <div class="prose">
+        <Content />
+      </div>
+      {data.sources.length > 0 && (
+        <div class="sources framed">
+          <h2>{ui.articles.sources}</h2>
+          {data.sources.map((source) => (
+            <a class="link" href={source.url}>
+              {source.label}
+            </a>
+          ))}
+        </div>
+      )}
+    </article>
+  </section>
+</Layout>

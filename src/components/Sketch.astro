@@ -1,0 +1,22 @@
+---
+import { asset } from '../lib/assets';
+import type { Project } from '../lib/content';
+
+interface Props {
+  name: Project['data']['sketch'];
+  loading?: 'lazy' | 'eager';
+}
+const { name, loading = 'lazy' } = Astro.props;
+---
+
+{(['light', 'dark'] as const).map((theme) => (
+  <img
+    class={`for-${theme}`}
+    src={asset(`drawings/${name}-${theme}.svg`)}
+    alt=""
+    width="400"
+    height="260"
+    loading={loading}
+    decoding="async"
+  />
+))}

@@ -1,0 +1,13 @@
+---
+import type { Project } from '../lib/content';
+import Logo from './Logo.astro';
+
+interface Props {
+  project: Project;
+  as: 'h1' | 'h2' | 'h3';
+  logoWidth: number;
+}
+const { project, as: Heading, logoWidth } = Astro.props;
+---
+
+<Heading>{project.data.logo ? <Logo width={logoWidth} /> : project.data.title}</Heading>

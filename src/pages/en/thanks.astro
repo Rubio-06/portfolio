@@ -1,0 +1,8 @@
+---
+import { t } from '../../lib/i18n';
+import View from '../../views/Message.astro';
+
+const { title, text } = t('en').thanks;
+---
+
+<View lang="en" route="thanks" title={title} text={text} />

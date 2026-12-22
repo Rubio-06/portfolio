@@ -17,6 +17,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "draw": "node scripts/draw.mjs",
     "start": "node ./dist/server/entry.mjs",
     "check": "astro check",
     "lint": "eslint .",
@@ -25,18 +26,22 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.2.2",
-    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/albert-sans": "^5.3.1",
+    "@fontsource-variable/shantell-sans": "^5.3.1",
     "astro": "^7.5.3",
+    "gsap": "3.15.1",
     "resend": "^6.51.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
+    "roughjs": "^4.6.6",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.77.0"
   }

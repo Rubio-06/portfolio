@@ -1,0 +1,52 @@
+---
+import { t, url, type Lang } from '../lib/i18n';
+import { SITE } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+---
+
+<footer class="footer">
+  <div class="crest"></div>
+  <div class="ground">
+    <div class="wide">
+      <div class="cols">
+        <div>
+          <p class="brand hand">{SITE.name}</p>
+          <p>{ui.footer.text}</p>
+        </div>
+        <div>
+          <h2>{ui.footer.site}</h2>
+          <a href={url('projects', lang)}>{ui.nav.projects}</a>
+          <a href={url('articles', lang)}>{ui.nav.articles}</a>
+          <a href={`${url('contact', lang)}#cv`}>{ui.footer.resumes}</a>
+        </div>
+        <div>
+          <h2>{ui.footer.find}</h2>
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <a href={SITE.linkedin} rel="me">
+            LinkedIn
+          </a>
+          <a href={SITE.github} rel="me">
+            GitHub
+          </a>
+        </div>
+      </div>
+      <div class="legal">
+        <p>
+          © {new Date().getFullYear()} {SITE.name}
+        </p>
+        <ul>
+          {(['notice', 'privacy', 'cookies'] as const).map((route) => (
+            <li>
+              <a href={url(route, lang)}>{ui.footer[route]}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,29 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { getLegalPages } from '../lib/content';
+import { formatDate, t, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  page: 'notice' | 'privacy' | 'cookies';
+}
+const { lang, page } = Astro.props;
+const entry = (await getLegalPages(lang)).find(({ data }) => data.page === page);
+if (!entry) throw new Error(`Missing legal page: ${lang}/${page}`);
+const { Content } = await render(entry);
+---
+
+<Layout lang={lang} route={page} title={entry.data.title} description={entry.data.description}>
+  <section class="section top">
+    <article class="reading">
+      <h1>{entry.data.title}</h1>
+      <p class="muted small">
+        {t(lang).legal.updated} {formatDate(entry.data.updated, lang)}
+      </p>
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+  </section>
+</Layout>

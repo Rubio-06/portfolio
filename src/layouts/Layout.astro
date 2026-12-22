@@ -1,10 +1,25 @@
 ---
-import '@fontsource-variable/instrument-sans';
+import '@fontsource-variable/albert-sans';
+import '@fontsource-variable/shantell-sans';
+import '../styles/tokens.css';
+import '../styles/sketch.css';
 import '../styles/global.css';
-import { PUBLIC_NOINDEX } from 'astro:env/client';
-import { KITSUNIT, NAV, SITE } from '../lib/site';
+import albert from '@fontsource-variable/albert-sans/files/albert-sans-latin-wght-normal.woff2?url';
+import shantell from '@fontsource-variable/shantell-sans/files/shantell-sans-latin-wght-normal.woff2?url';
+import { PUBLIC_ASSETS_URL, PUBLIC_NOINDEX } from 'astro:env/client';
+import { ClientRouter } from 'astro:transitions';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { LANGS, t, url, type Lang, type Route } from '../lib/i18n';
+import { SITE } from '../lib/site';
 
 interface Props {
+  lang: Lang;
+  route: Route;
+  /** Slug of a project or an article. */
+  child?: string;
+  /** Languages this page exists in. */
+  langs?: readonly Lang[];
   title?: string;
   description?: string;
   type?: 'website' | 'article';
@@ -14,37 +29,57 @@ interface Props {
 }
 
 const {
+  lang,
+  route,
+  child,
+  langs = LANGS,
   title,
-  description = SITE.description,
+  description = t(lang).siteDescription,
   type = 'website',
   noindex = false,
   publishedAt,
   jsonLd,
 } = Astro.props;
 
-const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.role}`;
-const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
-const canonical = new URL(path, Astro.site).href;
-const image = new URL('/og.png', Astro.site).href;
+const ui = t(lang);
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}, ${ui.role}`;
+// A page missing in one language sends to the list it belongs to.
+const address = (code: Lang) => url(route, code, langs.includes(code) ? child : undefined);
+const alternates = { fr: address('fr'), en: address('en') };
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(alternates[lang]);
+const image = absolute('/og.png');
 const hidden = noindex || PUBLIC_NOINDEX;
-const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 // "<" is escaped so that content can never close the script tag.
 const structuredData = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {!hidden &&
+      langs.length > 1 &&
+      langs.map((code) => (
+        <link rel="alternate" hreflang={code} href={absolute(alternates[code])} />
+      ))}
+    {!hidden && langs.length > 1 && (
+      <link rel="alternate" hreflang="x-default" href={absolute(alternates.fr)} />
+    )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />
-    <meta name="color-scheme" content="light dark" />
+    <link rel="preload" href={shantell} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={albert} as="font" type="font/woff2" crossorigin />
+    {PUBLIC_ASSETS_URL && <link rel="preconnect" href={PUBLIC_ASSETS_URL} />}
+    <meta name="theme-color" content="#f7efe5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#4c392d" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content={type} />
-    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale" content={ui.locale} />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -52,52 +87,63 @@ const structuredData = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c')
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${SITE.name}, ${SITE.role}`} />
+    <meta property="og:image:alt" content={`${SITE.name}, ${ui.role}`} />
     {publishedAt && <meta property="article:published_time" content={publishedAt.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
     {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
+    <script is:inline>
+      // Before the first paint, and again on each page change: no flash of the wrong theme.
+      (() => {
+        const read = (key) => {
+          try {
+            return localStorage.getItem(key);
+          } catch {
+            return null;
+          }
+        };
+        const theme = read('theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        document.addEventListener('astro:before-swap', (event) => {
+          const current = document.documentElement.dataset.theme;
+          if (current) event.newDocument.documentElement.dataset.theme = current;
+        });
+        // Coming back to the French home page after choosing English.
+        const arriving = !document.referrer.startsWith(location.origin);
+        if (location.pathname === '/' && arriving && read('lang') === 'en') location.replace('/en');
+      })();
+    </script>
+    <noscript>
+      <style is:inline>
+        .panel[hidden] {
+          display: block !important;
+        }
+        .page {
+          visibility: visible !important;
+          grid-area: auto !important;
+        }
+        .toggle,
+        .preview,
+        .book + .bar,
+        .filters,
+        .marquee button {
+          display: none !important;
+        }
+      </style>
+    </noscript>
+    <ClientRouter />
   </head>
   <body>
-    <a class="skip" href="#contenu">
-      Aller au contenu
+    <a class="skip" href="#content">
+      {ui.skip}
     </a>
-    <header class="site-header wrap">
-      <a class="brand" href="/">
-        {SITE.name}
-      </a>
-      <nav aria-label="Navigation principale">
-        <ul>
-          {NAV.map(({ href, label }) => (
-            <li>
-              <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
-    <main id="contenu" class="wrap">
+    <Header lang={lang} current={route} alternates={alternates} />
+    <main id="content" tabindex="-1">
       <slot />
     </main>
-    <footer class="site-footer wrap">
-      <p>
-        © {new Date().getFullYear()} {SITE.name}
-      </p>
-      <ul>
-        <li>
-          <a href={KITSUNIT.url}>{KITSUNIT.name}, ma micro-entreprise</a>
-        </li>
-        <li>
-          <a href={SITE.linkedin}>LinkedIn</a>
-        </li>
-        <li>
-          <a href={SITE.github}>GitHub</a>
-        </li>
-        <li>
-          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-        </li>
-      </ul>
-    </footer>
+    <Footer lang={lang} />
   </body>
 </html>
+
+<script>
+  import '../scripts/app';
+</script>

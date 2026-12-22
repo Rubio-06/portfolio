@@ -1,0 +1,56 @@
+---
+import { t, type Lang } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Option {
+  value: string;
+  label: string;
+}
+interface Props {
+  lang: Lang;
+  /** Name of the tag filter, also its key in the address of the page. */
+  tag: 'skill' | 'topic';
+  tags: Option[];
+  selects: { name: string; label: string; all?: string; options: Option[] }[];
+  count: number;
+  words: string[];
+}
+const { lang, tag, tags, selects, count, words } = Astro.props;
+const ui = t(lang).filters;
+---
+
+<form class="filters" data-filters data-tag={tag}>
+  <fieldset>
+    <legend>{tag === 'skill' ? ui.skills : ui.topics}</legend>
+    <ul class="tags">
+      {[{ value: '', label: tag === 'skill' ? ui.all : ui.allTopics }, ...tags].map(
+        ({ value, label }) => (
+          <li>
+            <button class="tag" type="button" value={value} aria-pressed={value ? 'false' : 'true'}>
+              {label}
+            </button>
+          </li>
+        ),
+      )}
+    </ul>
+  </fieldset>
+  <div class="selects">
+    {selects.map(({ name, label, all, options }) => (
+      <label>
+        <span>{label}</span>
+        <span class="select framed">
+          <select name={name}>
+            {all && <option value="">{all}</option>}
+            {options.map(({ value, label: text }) => (
+              <option value={value}>{text}</option>
+            ))}
+          </select>
+          <Icon name="down" size={18} />
+        </span>
+      </label>
+    ))}
+    <p class="count" role="status" data-one={words[0]} data-many={words[1]}>
+      {count} {count > 1 ? words[1] : words[0]}
+    </p>
+  </div>
+</form>

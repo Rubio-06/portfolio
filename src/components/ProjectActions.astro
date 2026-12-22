@@ -1,0 +1,35 @@
+---
+import { hasPage, slug, type Project } from '../lib/content';
+import { t, url, type Lang } from '../lib/i18n';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+const { project, lang } = Astro.props;
+const { data } = project;
+const ui = t(lang).projects;
+const page = hasPage(project);
+---
+
+{page || data.site || data.repo ? (
+  <div class="actions">
+    {page && (
+      <a class="button" href={url('projects', lang, slug(project))}>
+        {ui.discover}
+      </a>
+    )}
+    {data.site && (
+      <a class:list={['button', page && 'outline']} href={data.site}>
+        {data.logo ? ui.visit : ui.try}
+      </a>
+    )}
+    {data.repo && (
+      <a class="button outline" href={data.repo}>
+        {ui.code}
+      </a>
+    )}
+  </div>
+) : (
+  <p class="soon">{ui.soon}</p>
+)}

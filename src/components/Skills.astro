@@ -1,0 +1,77 @@
+---
+import { FAMILIES } from '../content.config';
+import { getSkills, skillName } from '../lib/content';
+import { t, type Lang } from '../lib/i18n';
+import { asset } from '../lib/assets';
+import Icon from './Icon.astro';
+import Tile from './Tile.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const skills = await getSkills();
+const OPEN: readonly string[] = ['languages', 'interfaces'];
+const families = FAMILIES.map((id) => ({
+  id,
+  ...ui.families[id],
+  open: OPEN.includes(id),
+  skills: skills.filter(({ data }) => data.family === id),
+}));
+---
+
+<div class="families" data-skills data-motion>
+  {families.map((family) => (
+    <section class:list={['family', 'framed', family.open && 'open']}>
+      <header>
+        <h3>{family.name}</h3>
+        <p>{family.text}</p>
+      </header>
+      <div class="preview" aria-hidden="true">
+        {family.skills
+          .filter(({ data }) => data.preview)
+          .map(({ data }) => (
+            <img
+              src={asset(`icons/${data.icon}.svg`)}
+              alt=""
+              width="30"
+              height="30"
+              loading="lazy"
+            />
+          ))}
+        {family.skills.length > 2 && (
+          <span class="dots">
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
+      </div>
+      <div class="panel" id={`family-${family.id}`} hidden={!family.open}>
+        <ul>
+          {family.skills.map((skill) => (
+            <li>
+              <button class="skill" type="button" aria-haspopup="dialog" data-skill={skill.id}>
+                <Tile icon={skill.data.icon} />
+                <span>{skillName(skill, lang)}</span>
+                {(skill.data.level === 'notions' || skill.data.level === 'basics') && (
+                  <small>{ui.levels[skill.data.level]}</small>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <button
+        class="toggle"
+        type="button"
+        aria-expanded={family.open ? 'true' : 'false'}
+        aria-controls={`family-${family.id}`}
+        aria-label={`${ui.skill.unfold} ${family.name}`}
+      >
+        <Icon name="down" size={24} />
+      </button>
+    </section>
+  ))}
+</div>

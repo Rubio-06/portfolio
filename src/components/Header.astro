@@ -1,0 +1,77 @@
+---
+import { LANGS, t, url, type Lang, type Route } from '../lib/i18n';
+import { SITE } from '../lib/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  current?: Route | undefined;
+  alternates: Record<Lang, string>;
+}
+const { lang, current, alternates } = Astro.props;
+const ui = t(lang).nav;
+const NAV = ['home', 'projects', 'articles', 'contact'] as const;
+const NAMES = { fr: 'Français', en: 'English' };
+---
+
+<header class="header">
+  <div class="wide">
+    <a class="brand hand" href={url('home', lang)}>
+      {SITE.name}
+    </a>
+    <nav id="nav" aria-label={ui.label}>
+      <ul>
+        {NAV.map((route) => (
+          <li>
+            <a href={url(route, lang)} aria-current={current === route ? 'page' : undefined}>
+              {ui[route]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="tools">
+      <div class="language">
+        <button
+          class="icon"
+          type="button"
+          aria-label={ui.language}
+          aria-expanded="false"
+          aria-controls="languages"
+          data-menu
+        >
+          <Icon name="language" size={23} />
+        </button>
+        <ul id="languages" class="framed" hidden>
+          {LANGS.map((code) => (
+            <li>
+              <a
+                href={alternates[code]}
+                lang={code}
+                hreflang={code}
+                data-lang={code}
+                aria-current={code === lang ? 'true' : undefined}
+              >
+                {NAMES[code]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <button class="icon" type="button" aria-label={ui.theme} data-theme-toggle>
+        <Icon name="moon" class="for-light" />
+        <Icon name="sun" class="for-dark" />
+      </button>
+      <button
+        class="icon burger"
+        type="button"
+        aria-label={ui.menu}
+        aria-expanded="false"
+        aria-controls="nav"
+        data-burger
+      >
+        <Icon name="menu" size={26} />
+      </button>
+    </div>
+  </div>
+</header>

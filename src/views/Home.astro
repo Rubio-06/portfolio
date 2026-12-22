@@ -1,0 +1,171 @@
+---
+import Icon from '../components/Icon.astro';
+import ProjectBook from '../components/ProjectBook.astro';
+import SkillDialog from '../components/SkillDialog.astro';
+import Skills from '../components/Skills.astro';
+import Tile from '../components/Tile.astro';
+import landscape from '../drawings/landscape.svg?raw';
+import Layout from '../layouts/Layout.astro';
+import { getCareer, getProjects, getSkills } from '../lib/content';
+import { t, url, type Lang } from '../lib/i18n';
+import { KITSUNIT, RESUMES, SITE } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const projects = await getProjects(lang);
+const career = await getCareer();
+
+const EXPERIMENTS = {
+  chat: 'websocket',
+  unreal: 'unreal',
+  roblox: 'robloxstudio',
+  blender: 'blender',
+  esp32: 'espressif',
+} as const;
+const experiments = Object.entries(EXPERIMENTS) as [keyof typeof EXPERIMENTS, string][];
+const INTERESTS = ['games', 'modelling', 'drawing', 'music', 'electronics', 'content'] as const;
+
+const root = new URL('/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${root}#site`,
+      url: root,
+      name: SITE.name,
+      inLanguage: ['fr-FR', 'en'],
+    },
+    {
+      '@type': 'ProfilePage',
+      url: new URL(url('home', lang), Astro.site).href,
+      inLanguage: lang,
+      mainEntity: { '@id': `${root}#rubio` },
+    },
+    {
+      '@type': 'Person',
+      '@id': `${root}#rubio`,
+      name: SITE.name,
+      url: root,
+      email: SITE.email,
+      jobTitle: ui.role,
+      sameAs: [SITE.linkedin, SITE.github],
+      knowsAbout: (await getSkills()).map(({ data }) => data.name),
+      knowsLanguage: ['fr', 'en'],
+      alumniOf: { '@type': 'EducationalOrganization', name: 'ISITECH' },
+      worksFor: { '@type': 'Organization', name: KITSUNIT.name, url: KITSUNIT.url },
+    },
+  ],
+};
+---
+
+<Layout lang={lang} route="home" jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wide">
+      <h1>{ui.home.title}</h1>
+      <p>{ui.home.text}</p>
+      <div class="actions">
+        <a class="button" href={url('contact', lang)}>
+          {ui.home.contact}
+        </a>
+        <a class="button outline" href={RESUMES.web} download>
+          {ui.home.resume}
+        </a>
+      </div>
+    </div>
+    <div class="landscape" data-landscape data-motion aria-hidden="true" set:html={landscape} />
+  </section>
+
+  <section class="section soft">
+    <div class="wide">
+      <h2>{ui.home.skills}</h2>
+      <p class="intro">{ui.home.skillsIntro}</p>
+      <Skills lang={lang} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wide">
+      <h2>{ui.home.career}</h2>
+      <ol class="career" data-career data-motion>
+        {career.map(({ data }) => (
+          <li class:list={[data.current && 'current']}>
+            <span class="stroke" />
+            <p class="period">{data.period[lang]}</p>
+            <h3>{data.title[lang]}</h3>
+            <p>{data.text[lang]}</p>
+            {data.diploma && <p class="diploma">{ui.home.diploma}</p>}
+            <a class="link" href={data.link.url}>
+              {data.link[lang]}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wide">
+      <div class="split">
+        <h2>{ui.home.projects}</h2>
+        <a class="link" href={url('projects', lang)}>
+          {ui.home.allProjects}
+        </a>
+      </div>
+      <ProjectBook projects={projects} lang={lang} />
+    </div>
+  </section>
+
+  <section class="marquee">
+    <div class="wide split">
+      <h2>{ui.home.playground}</h2>
+      <button class="link" type="button" data-pause={ui.home.pause} data-play={ui.home.play}>
+        {ui.home.pause}
+      </button>
+    </div>
+    <div class="track">
+      {[0, 1, 2, 3].map((copy) => (
+        <ul aria-hidden={copy ? 'true' : undefined}>
+          {experiments.map(([id, icon]) => (
+            <li>
+              <Tile icon={icon} size={28} />
+              {ui.experiments[id]}
+            </li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wide about">
+      <div>
+        <h2>{ui.home.languages}</h2>
+        <dl>
+          {ui.spoken.map(({ name, level }) => (
+            <>
+              <dt>{name}</dt>
+              <dd>{level}</dd>
+            </>
+          ))}
+        </dl>
+      </div>
+      <div>
+        <h2>{ui.home.interests}</h2>
+        <ul class="interests">
+          {INTERESTS.map((id) => (
+            <li>
+              <Icon name={id} size={30} />
+              {ui.interests[id]}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <SkillDialog projects={projects} lang={lang} />
+</Layout>

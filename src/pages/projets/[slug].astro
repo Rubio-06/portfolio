@@ -1,0 +1,11 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { projectPaths } from '../../lib/content';
+import View from '../../views/Project.astro';
+
+export const getStaticPaths = (() => projectPaths('fr')) satisfies GetStaticPaths;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { project, langs } = Astro.props;
+---
+
+<View project={project} lang="fr" langs={langs} />

@@ -1,0 +1,92 @@
+---
+import { render } from 'astro:content';
+import ProjectTitle from '../components/ProjectTitle.astro';
+import Sketch from '../components/Sketch.astro';
+import Tile from '../components/Tile.astro';
+import Layout from '../layouts/Layout.astro';
+import { getSkills, skillName, slug, type Project } from '../lib/content';
+import { t, url, type Lang } from '../lib/i18n';
+import { SITE } from '../lib/site';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+  langs: Lang[];
+}
+const { project, lang, langs } = Astro.props;
+const { data } = project;
+const ui = t(lang);
+const { Content } = await render(project);
+const skills = (await getSkills()).filter(({ id }) => data.skills.includes(id));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: data.title,
+  description: data.description,
+  inLanguage: lang,
+  ...(data.site && { url: data.site }),
+  creator: { '@type': 'Person', name: SITE.name, url: new URL('/', Astro.site).href },
+};
+---
+
+<Layout
+  lang={lang}
+  route="projects"
+  child={slug(project)}
+  langs={langs}
+  title={data.title}
+  description={data.description}
+  jsonLd={jsonLd}
+>
+  <section class="section top">
+    <div class="wide">
+      <a class="link" href={url('projects', lang)}>
+        {ui.projects.back}
+      </a>
+      <div class="duel">
+        <div class="body">
+          <ProjectTitle project={project} as="h1" logoWidth={360} />
+          <p class="lead">{data.intro ?? data.description}</p>
+          <p class="muted small">
+            {ui.settings[data.setting]}, {ui.access[data.access]}, {data.year}
+          </p>
+          <div class="actions">
+            {data.site && (
+              <a class="button" href={data.site}>
+                {data.logo ? ui.projects.visit : ui.projects.try}
+              </a>
+            )}
+            {data.repo && (
+              <a class="button outline" href={data.repo}>
+                {ui.projects.code}
+              </a>
+            )}
+          </div>
+        </div>
+        <div class="sketch">
+          <Sketch name={data.sketch} loading="eager" />
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section flat">
+    <div class="wide columns">
+      <div class="prose">
+        <Content />
+      </div>
+      <aside>
+        <h2 class="aside-title">{ui.projects.used}</h2>
+        <ul class="used">
+          {skills.map((skill) => (
+            <li>
+              <a href={`${url('projects', lang)}?skill=${skill.id}`}>
+                <Tile icon={skill.data.icon} size={26} />
+                {skillName(skill, lang)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,101 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { t, url, type Lang } from '../lib/i18n';
+import { KITSUNIT, RESUMES, SITE } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const ui = t(lang).contact;
+---
+
+<Layout lang={lang} route="contact" title={ui.title} description={ui.description}>
+  <section class="section top">
+    <div class="wide contact">
+      <div>
+        <h1>{ui.title}</h1>
+        <p class="lead">{ui.intro}</p>
+        <a class="link" href={`mailto:${SITE.email}`}>
+          {SITE.email}
+        </a>
+        <a class="link" href={SITE.linkedin} rel="me">
+          LinkedIn
+        </a>
+        <a class="link" href={SITE.github} rel="me">
+          GitHub
+        </a>
+        <h2 id="cv">{ui.resumes}</h2>
+        <a class="link" href={RESUMES.web} download>
+          {ui.resumeWeb}
+        </a>
+        <a class="link" href={RESUMES.apps} download>
+          {ui.resumeApps}
+        </a>
+        <a class="link" href={RESUMES.design} download>
+          {ui.resumeDesign}
+        </a>
+        <h2>{ui.business}</h2>
+        <p>
+          {ui.businessText}{' '}
+          <a class="link" href={KITSUNIT.url}>
+            {KITSUNIT.name}
+          </a>
+          .
+        </p>
+      </div>
+      <form
+        class="form framed"
+        method="post"
+        action="/api/contact"
+        data-contact
+        data-sending={ui.sending}
+        data-offline={ui.offline}
+      >
+        <input type="hidden" name="lang" value={lang} />
+        <div class="pair">
+          <label class="field">
+            {ui.name}
+            <span class="box framed">
+              <input name="name" autocomplete="name" required maxlength="100" />
+            </span>
+          </label>
+          <label class="field">
+            {ui.email}
+            <span class="box framed">
+              <input name="email" type="email" autocomplete="email" required maxlength="200" />
+            </span>
+          </label>
+        </div>
+        <label class="field">
+          {ui.message}
+          <span class="box framed">
+            <textarea name="message" required minlength="10" maxlength="5000"></textarea>
+          </span>
+        </label>
+        {/* Honeypot: people never see this field, bots fill it in. */}
+        <div class="trap" aria-hidden="true">
+          <label>
+            {ui.trap}
+            <input name="website" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+        {/* Time spent on the form, in ms. Stays empty without JavaScript. */}
+        <input name="elapsed" type="hidden" />
+        <p class="small muted">
+          {ui.privacy}{' '}
+          <a class="link" href={url('privacy', lang)}>
+            {ui.privacyLink}
+          </a>
+          .
+        </p>
+        <div class="actions">
+          <button class="button" type="submit">
+            {ui.send}
+          </button>
+        </div>
+        <p class="status" role="status"></p>
+      </form>
+    </div>
+  </section>
+</Layout>

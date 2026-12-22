@@ -1,11 +1,8 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import { t } from '../lib/i18n';
+import View from '../views/Message.astro';
+
+const { title, text } = t('fr').thanks;
 ---
 
-<Layout title="Message envoyé" noindex>
-  <h1>Message envoyé</h1>
-  <p class="lead">Merci, je vous réponds dès que possible.</p>
-  <p>
-    <a href="/">Retour à l'accueil</a>
-  </p>
-</Layout>
+<View lang="fr" route="thanks" title={title} text={text} />

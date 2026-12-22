@@ -1,0 +1,127 @@
+---
+import { LEVELS } from '../content.config';
+import { getSkills, hasPage, skillName, slug, type Project } from '../lib/content';
+import { t, url, type Lang } from '../lib/i18n';
+import Icon from './Icon.astro';
+import Sketch from './Sketch.astro';
+import Tile from './Tile.astro';
+
+interface Props {
+  projects: Project[];
+  lang: Lang;
+}
+const { projects, lang } = Astro.props;
+const ui = t(lang);
+const skills = (await getSkills()).map((skill) => ({
+  id: skill.id,
+  ...skill.data,
+  name: skillName(skill, lang),
+  projects: projects.filter(({ data }) => data.skills.includes(skill.id)),
+}));
+---
+
+<dialog class="skill-dialog" aria-labelledby="skill-name">
+  {['t', 'b', 'l', 'r'].map((side) => (
+    <span class={`edge ${side}`} />
+  ))}
+  <button class="round close" type="button" aria-label={ui.skill.close} data-close>
+    <Icon name="close" />
+  </button>
+  <div class="scroll">
+    <div class="stack" aria-live="polite">
+      {skills.map((skill) => {
+        const reached = skill.level ? LEVELS.indexOf(skill.level) : -1;
+        return (
+          <article data-panel={skill.id} hidden>
+            <div class="sheet-head">
+              <Tile icon={skill.icon} size={56} />
+              <div>
+                <h2>{skill.name}</h2>
+                <p class="muted">{ui.families[skill.family].name}</p>
+              </div>
+            </div>
+            <div class="sheet-body">
+              {(skill.level || skill.since || skill.context) && (
+                <div>
+                  {skill.level && (
+                    <>
+                      <h3>{ui.skill.level}</h3>
+                      <ul class="level">
+                        {LEVELS.map((level, index) => (
+                          <li
+                            class:list={[index <= reached && 'on']}
+                            aria-current={index === reached ? 'true' : undefined}
+                          >
+                            {ui.levels[level]}
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                  {skill.since && (
+                    <>
+                      <h3>{ui.skill.since}</h3>
+                      <p>{skill.since[lang]}</p>
+                    </>
+                  )}
+                  {skill.context && (
+                    <>
+                      <h3>{ui.skill.context}</h3>
+                      <p>{skill.context[lang]}</p>
+                    </>
+                  )}
+                </div>
+              )}
+              <div>
+                <h3>
+                  {ui.skill.projects} {skill.name}
+                </h3>
+                {skill.projects.length > 0 ? (
+                  <>
+                    <ul class="related">
+                      {skill.projects.slice(0, 3).map((project) => (
+                        <li class="framed">
+                          <span class="sketch">
+                            <Sketch name={project.data.sketch} />
+                          </span>
+                          <a
+                            href={
+                              hasPage(project)
+                                ? url('projects', lang, slug(project))
+                                : `${url('projects', lang)}#${slug(project)}`
+                            }
+                          >
+                            <b>{project.data.title}</b>
+                            <span class="muted small">
+                              {project.data.status === 'soon'
+                                ? ui.projects.soon
+                                : `${ui.settings[project.data.setting]}, ${project.data.year}`}
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <a class="link" href={`${url('projects', lang)}?skill=${skill.id}`}>
+                      {ui.skill.all} {skill.name}
+                    </a>
+                  </>
+                ) : (
+                  <p class="muted">{ui.skill.empty}</p>
+                )}
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+    <div class="bar">
+      <button class="round" type="button" aria-label={ui.skill.previous} data-previous>
+        <Icon name="left" />
+      </button>
+      <ul class="strip"></ul>
+      <button class="round" type="button" aria-label={ui.skill.next} data-next>
+        <Icon name="right" />
+      </button>
+    </div>
+  </div>
+</dialog>

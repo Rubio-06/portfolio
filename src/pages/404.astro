@@ -1,11 +1,8 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import { t } from '../lib/i18n';
+import View from '../views/Message.astro';
+
+const { title, text } = t('fr').notFound;
 ---
 
-<Layout title="Page introuvable" noindex>
-  <h1>Page introuvable</h1>
-  <p class="lead">Cette adresse n'existe pas ou n'existe plus.</p>
-  <p>
-    <a href="/">Retour à l'accueil</a>
-  </p>
-</Layout>
+<View lang="fr" route="home" title={title} text={text} />

@@ -1,0 +1,10 @@
+---
+name: PHP
+family: languages
+icon: php
+order: 6
+level: basics
+context:
+  fr: 'Pendant mon alternance, pour écrire des plugins WordPress à la main, sans librairie.'
+  en: 'During my apprenticeship, to write WordPress plugins by hand, without any library.'
+---

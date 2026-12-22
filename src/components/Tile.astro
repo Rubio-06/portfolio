@@ -1,0 +1,20 @@
+---
+import { asset } from '../lib/assets';
+
+interface Props {
+  icon: string;
+  size?: number;
+}
+const { icon, size = 30 } = Astro.props;
+---
+
+<span class="tile">
+  <img
+    src={asset(`icons/${icon}.svg`)}
+    alt=""
+    width={size}
+    height={size}
+    loading="lazy"
+    decoding="async"
+  />
+</span>

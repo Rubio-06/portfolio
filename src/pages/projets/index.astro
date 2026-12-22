@@ -1,16 +1,5 @@
 ---
-import ProjectList from '../../components/ProjectList.astro';
-import Layout from '../../layouts/Layout.astro';
-import { getProjects } from '../../lib/content';
-
-const projects = await getProjects();
+import View from '../../views/Projects.astro';
 ---
 
-<Layout
-  title="Projets"
-  description="Les projets de développement de Rubio Abela : sites, applications web et projets personnels."
->
-  <h1>Projets</h1>
-  <p class="lead">Ce que je développe, ce que j'ai livré et ce que je prépare.</p>
-  <ProjectList projects={projects} />
-</Layout>
+<View lang="fr" />

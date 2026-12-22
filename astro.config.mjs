@@ -29,7 +29,9 @@ export default defineConfig({
         access: 'secret',
         default: 'Rubio Abela <no-reply@rubio-abela.fr>',
       }),
-      // Build-time switch: "true" on the dev environment keeps it out of search engines.
+      // Address of the file server for icons and drawings (cdn/). Empty: the site serves them itself.
+      PUBLIC_ASSETS_URL: envField.string({ context: 'client', access: 'public', default: '' }),
+      // "true" on the dev environment keeps it out of search engines.
       PUBLIC_NOINDEX: envField.boolean({ context: 'client', access: 'public', default: false }),
     },
   },
