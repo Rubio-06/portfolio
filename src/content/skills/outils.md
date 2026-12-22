@@ -1,7 +1,7 @@
 ---
 title: Qualité et déploiement
 items: [Git, GitHub Actions, Docker, Coolify, Nginx, Turborepo, pnpm, Vitest, ESLint]
-order: 3
+order: 4
 ---
 
 J'organise le projet pour qu'il reste simple à faire évoluer et à mettre en ligne.
