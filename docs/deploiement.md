@@ -48,6 +48,6 @@ Une troisième application sert les icônes et les dessins : même dépôt, bran
 
 - `https://rubio-abela.fr` redirige vers `https://www.rubio-abela.fr`.
 - Un envoi depuis `/contact` arrive sur `contact@rubio-abela.fr`, et la confirmation arrive chez l'expéditeur.
-- Déclarer `https://www.rubio-abela.fr/sitemap.xml` dans Google Search Console.
+- Déclarer `https://www.rubio-abela.fr/sitemap-index.xml` dans Google Search Console.
 
 Si le formulaire répond « Cross-site POST form submissions are forbidden », le domaine utilisé manque dans `security.allowedDomains` (`astro.config.mjs`).

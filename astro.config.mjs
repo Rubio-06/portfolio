@@ -1,12 +1,29 @@
+import { globSync } from 'node:fs';
+import { URL } from 'node:url';
 import node from '@astrojs/node';
+import sitemap from '@astrojs/sitemap';
 import { defineConfig, envField } from 'astro/config';
+import robotsTxt from 'astro-robots-txt';
+
+const SITE = 'https://www.rubio-abela.fr';
+
+// Pages with a "noindex" tag stay out of the sitemap: the thanks, the page not found, and the articles while there are none.
+const hidden = ['/merci', '/en/thanks', '/en/404'];
+if (globSync('src/content/articles/**/[!_]*.md').length === 0) {
+  hidden.push('/articles', '/en/articles');
+}
 
 // Pages are prerendered; only src/pages/api/* runs on the server.
 export default defineConfig({
-  site: 'https://www.rubio-abela.fr',
+  site: SITE,
   output: 'static',
   adapter: node({ mode: 'standalone' }),
   trailingSlash: 'never',
+  integrations: [
+    sitemap({ filter: (page) => !hidden.includes(new URL(page).pathname.replace(/\/$/, '')) }),
+    // The dev site is kept out of search engines by a "noindex" tag, which crawlers must be able to read.
+    robotsTxt({ policy: [{ userAgent: '*', allow: '/', disallow: '/api/' }] }),
+  ],
   server: { port: 4321 },
   security: {
     // Needed behind the Coolify proxy: TLS ends there, so the real host comes from X-Forwarded-*.
