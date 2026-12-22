@@ -426,27 +426,45 @@ const landscape = () => {
 
 /* Project and article sketches ------------------------------------------ */
 
+/**
+ * Part of a sketch that moves on the site (see src/scripts/live.ts).
+ * "at" is the moment it starts in the loop, in seconds; "origin" the point it turns or grows around.
+ */
+const play = (g, effect, at, draw, origin) => {
+  g.open(
+    'play',
+    ` data-play="${effect}" data-at="${at}"${origin ? ` data-origin="${origin}"` : ''}`,
+  );
+  draw();
+  g.close();
+};
+
 const sketches = {
   article(g) {
     const w = { strokeWidth: 1.7 };
     g.rect(70, 40, 190, 180, 'var(--card)', w);
-    g.line([92, 72, 220, 72], { strokeWidth: 3.5 });
-    [236, 228, 238, 210, 234, 170].forEach((x, i) =>
-      g.line([92, 98 + i * 18, x, 98 + i * 18], { strokeWidth: 1.3 }, 'var(--stroke)'),
+    play(g, 'write', 0, () => g.line([92, 72, 220, 72], { strokeWidth: 3.5 }));
+    play(g, 'write', 0.4, () =>
+      [236, 228, 238, 210, 234, 170].forEach((x, i) =>
+        g.line([92, 98 + i * 18, x, 98 + i * 18], { strokeWidth: 1.3 }, 'var(--stroke)'),
+      ),
     );
-    g.poly(
-      [
-        [268, 196],
-        [332, 84],
-        [348, 93],
-        [284, 206],
-        [264, 214],
-        [268, 196],
-      ],
-      'var(--star)',
-      w,
-    );
-    g.line([324, 98, 340, 107], w);
+    const pencil = () => {
+      g.poly(
+        [
+          [268, 196],
+          [332, 84],
+          [348, 93],
+          [284, 206],
+          [264, 214],
+          [268, 196],
+        ],
+        'var(--star)',
+        w,
+      );
+      g.line([324, 98, 340, 107], w);
+    };
+    play(g, 'scribble', 0, pencil, '264 214');
   },
   dashboard(g) {
     window_(g);
@@ -455,55 +473,68 @@ const sketches = {
     [96, 88, 98, 84, 92].forEach((x, i) =>
       g.line([52, 82 + i * 24, x, 82 + i * 24], { strokeWidth: 2.4 }),
     );
-    for (let i = 0; i < 3; i++) g.rect(130 + i * 76, 74, 62, 40, i === 0 ? 'var(--star)' : null);
+    for (let i = 0; i < 3; i++) {
+      const x = 130 + i * 76;
+      play(
+        g,
+        'pulse',
+        i * 0.25,
+        () => g.rect(x, 74, 62, 40, i === 0 ? 'var(--star)' : null),
+        `${x + 31} 94`,
+      );
+    }
     g.rect(130, 130, 140, 84, null);
-    g.put(
-      generator.linearPath(
-        [
-          [142, 200],
-          [168, 176],
-          [192, 188],
-          [222, 154],
-          [258, 144],
-        ],
-        opt({ strokeWidth: 2.4 }),
-      ),
-      'var(--accent)',
+    const trend = [
+      [142, 200],
+      [168, 176],
+      [192, 188],
+      [222, 154],
+      [258, 144],
+    ];
+    play(g, 'write', 0.6, () =>
+      g.put(generator.linearPath(trend, opt({ strokeWidth: 2.4 })), 'var(--accent)'),
     );
     for (let i = 0; i < 4; i++) {
-      g.circle(
-        292,
-        140 + i * 21,
-        10,
-        { strokeWidth: 1.3 },
-        undefined,
-        i < 2 ? 'var(--accent)' : null,
+      const y = 140 + i * 21;
+      const done = i < 2 ? 'var(--accent)' : null;
+      play(
+        g,
+        'pulse',
+        1.2 + i * 0.2,
+        () => g.circle(292, y, 10, { strokeWidth: 1.3 }, undefined, done),
+        `292 ${y}`,
       );
       g.line([306, 140 + i * 21, 346, 140 + i * 21], { strokeWidth: 1.3 }, 'var(--stroke)');
     }
   },
   showcase(g) {
     window_(g);
-    g.line([56, 86, 186, 86], { strokeWidth: 4 });
-    g.line([56, 106, 170, 106], { strokeWidth: 4 });
+    play(g, 'write', 0, () => {
+      g.line([56, 86, 186, 86], { strokeWidth: 4 });
+      g.line([56, 106, 170, 106], { strokeWidth: 4 });
+    });
     [186, 178, 140].forEach((x, i) =>
       g.line([56, 130 + i * 14, x, 130 + i * 14], { strokeWidth: 1.3 }, 'var(--stroke)'),
     );
-    g.rect(56, 180, 74, 26, 'var(--accent)', { strokeWidth: 1.3 });
-    g.rect(212, 76, 132, 134, 'var(--tint)');
-    g.put(
-      generator.linearPath(
-        [
-          [214, 190],
-          [248, 140],
-          [272, 166],
-          [304, 120],
-          [342, 176],
-        ],
-        opt({ strokeWidth: 1.7 }),
-      ),
+    play(
+      g,
+      'pulse',
+      2,
+      () => g.rect(56, 180, 74, 26, 'var(--accent)', { strokeWidth: 1.3 }),
+      '93 193',
     );
-    g.circle(316, 100, 20, { strokeWidth: 1.3 }, undefined, 'var(--star)');
+    g.rect(212, 76, 132, 134, 'var(--tint)');
+    const peaks = [
+      [214, 190],
+      [248, 140],
+      [272, 166],
+      [304, 120],
+      [342, 176],
+    ];
+    play(g, 'write', 0.5, () => g.put(generator.linearPath(peaks, opt({ strokeWidth: 1.7 }))));
+    play(g, 'rise', 1, () =>
+      g.circle(316, 100, 20, { strokeWidth: 1.3 }, undefined, 'var(--star)'),
+    );
   },
   shop(g) {
     window_(g);
@@ -513,41 +544,153 @@ const sketches = {
       g.line([x + 4, 172, x + 60, 172], { strokeWidth: 2 });
       g.line([x + 4, 188, x + 38, 188], { strokeWidth: 1.3 }, 'var(--stroke)');
     }
-    g.curve('M76 102l12 -10h18l12 10l-8 12l-6 -4v30h-26v-30l-6 4z', {
-      strokeWidth: 1.5,
-      roughness: 0.7,
+    const shirt = 'M76 102l12 -10h18l12 10l-8 12l-6 -4v30h-26v-30l-6 4z';
+    play(g, 'sway', 0, () => g.curve(shirt, { strokeWidth: 1.5, roughness: 0.7 }), '97 90');
+    play(
+      g,
+      'spin',
+      0.5,
+      () => {
+        g.circle(197, 116, 42, { strokeWidth: 1.5 });
+        g.circle(197, 116, 16, { strokeWidth: 1.3 });
+      },
+      '197 116',
+    );
+    play(g, 'hop', 1, () => {
+      g.rect(280, 100, 34, 40, 'var(--star)', { strokeWidth: 1.5 });
+      g.curve('M314 108q16 2 14 14q-2 10 -14 10', { strokeWidth: 1.5, roughness: 0.6 });
     });
-    g.circle(197, 116, 42, { strokeWidth: 1.5 });
-    g.circle(197, 116, 16, { strokeWidth: 1.3 });
-    g.rect(280, 100, 34, 40, 'var(--star)', { strokeWidth: 1.5 });
-    g.curve('M314 108q16 2 14 14q-2 10 -14 10', { strokeWidth: 1.5, roughness: 0.6 });
-    g.rect(286, 198, 60, 20, 'var(--accent)', { strokeWidth: 1.3 });
+    play(
+      g,
+      'pulse',
+      1.9,
+      () => g.rect(286, 198, 60, 20, 'var(--accent)', { strokeWidth: 1.3 }),
+      '316 208',
+    );
   },
   cms(g) {
     window_(g);
     g.line([196, 56, 196, 232], { strokeWidth: 1.7 });
     for (let i = 0; i < 3; i++) g.rect(52, 76 + i * 48, 126, i === 2 ? 40 : 30, 'var(--bg)');
     g.line([62, 91, 130, 91], { strokeWidth: 2 });
-    g.line([62, 139, 150, 139], { strokeWidth: 2 });
-    g.line([216, 84, 320, 84], { strokeWidth: 4 });
-    g.rect(216, 102, 128, 58, 'var(--tint)');
+    play(g, 'write', 0.7, () => g.line([62, 139, 150, 139], { strokeWidth: 2 }));
+    play(g, 'write', 1.3, () => g.line([216, 84, 320, 84], { strokeWidth: 4 }));
+    play(g, 'pulse', 1.8, () => g.rect(216, 102, 128, 58, 'var(--tint)'), '280 131');
     [342, 336, 290].forEach((x, i) =>
       g.line([216, 178 + i * 15, x, 178 + i * 15], { strokeWidth: 1.3 }, 'var(--stroke)'),
     );
-    g.poly(
-      [
-        [158, 146],
-        [158, 172],
-        [165, 165],
-        [170, 176],
-        [175, 174],
-        [170, 163],
-        [180, 163],
-        [158, 146],
-      ],
-      'var(--accent)',
-      { strokeWidth: 1.2, roughness: 0.4 },
+    const cursor = () =>
+      g.poly(
+        [
+          [158, 146],
+          [158, 172],
+          [165, 165],
+          [170, 176],
+          [175, 174],
+          [170, 163],
+          [180, 163],
+          [158, 146],
+        ],
+        'var(--accent)',
+        { strokeWidth: 1.2, roughness: 0.4 },
+      );
+    play(g, 'point', 0, cursor, '158 146');
+  },
+  analytics(g) {
+    window_(g);
+    g.line([54, 80, 130, 80], { strokeWidth: 3.5 });
+    g.rect(54, 98, 176, 114, null);
+    g.line([66, 200, 218, 200], { strokeWidth: 1.4 });
+    [38, 62, 48, 80, 68].forEach((h, i) => {
+      const x = 74 + i * 29;
+      play(
+        g,
+        'grow',
+        i * 0.15,
+        () => g.rect(x, 200 - h, 18, h, i === 3 ? 'var(--star)' : 'var(--tint)'),
+        `${x + 9} 200`,
+      );
+    });
+    play(
+      g,
+      'spin',
+      0.8,
+      () => {
+        g.circle(296, 118, 62, { strokeWidth: 1.6 }, undefined, 'var(--tint)');
+        g.path('M296 118L296 87A31 31 0 0 1 322.800 133.500Z', 'var(--accent)');
+        g.line([296, 118, 296, 87], { strokeWidth: 1.4 });
+        g.line([296, 118, 322, 133], { strokeWidth: 1.4 });
+        g.circle(296, 118, 24, { strokeWidth: 1.4 }, undefined, 'var(--card)');
+      },
+      '296 118',
     );
+    play(g, 'write', 1.4, () =>
+      [342, 330, 338].forEach((x, i) =>
+        g.line([252, 172 + i * 18, x, 172 + i * 18], { strokeWidth: 1.6 }, 'var(--stroke)'),
+      ),
+    );
+  },
+  portfolio(g) {
+    window_(g);
+    play(g, 'write', 0, () => {
+      g.line([56, 80, 176, 80], { strokeWidth: 4 });
+      g.line([56, 98, 146, 98], { strokeWidth: 4 });
+    });
+    play(
+      g,
+      'pulse',
+      1.8,
+      () => g.rect(56, 114, 52, 18, 'var(--accent)', { strokeWidth: 1.3 }),
+      '82 123',
+    );
+    play(g, 'rise', 0.5, () =>
+      g.circle(300, 94, 30, { strokeWidth: 1.4 }, undefined, 'var(--star)'),
+    );
+    const far = [
+      [38, 184],
+      [92, 146],
+      [138, 176],
+      [204, 126],
+      [262, 172],
+      [312, 142],
+      [362, 180],
+    ];
+    g.path(polygon([...far, [362, 200], [38, 200]]), 'var(--hill-2)');
+    play(g, 'write', 0.6, () => g.put(generator.linearPath(far, opt({ strokeWidth: 1.6 }))));
+    g.path('M38 198h324v32h-324z', 'var(--lake)');
+    g.line([38, 198, 362, 198], { strokeWidth: 1.4 });
+    const boat = () => {
+      g.line([206, 206, 206, 166], { strokeWidth: 1.6, roughness: 0.5 });
+      g.poly(
+        [
+          [209, 170],
+          [209, 202],
+          [230, 202],
+          [209, 170],
+        ],
+        'var(--sail)',
+        { strokeWidth: 1.2, roughness: 0.5 },
+      );
+      g.poly(
+        [
+          [182, 206],
+          [234, 206],
+          [225, 216],
+          [191, 216],
+          [182, 206],
+        ],
+        'var(--hill-4)',
+        { strokeWidth: 1.2, roughness: 0.5 },
+      );
+    };
+    play(g, 'sway', 0, boat, '208 212');
+    for (const [x, y] of [
+      [70, 212],
+      [120, 221],
+      [262, 214],
+      [306, 222],
+    ])
+      g.line([x, y, x + 26, y], { strokeWidth: 1.2 });
   },
 };
 

@@ -1,4 +1,6 @@
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { startLive } from './live';
 import { onSwipe } from './swipe';
 
 export const initBook = (signal: AbortSignal, calm: boolean) => {
@@ -6,7 +8,12 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
   if (!root) return;
   const pages = [...root.querySelectorAll<HTMLElement>('.page')];
   const thumbs = [...root.querySelectorAll<HTMLElement>('.thumb')];
-  let current = 0;
+  // Another page can be open already: the one we are coming back from (see morph.ts).
+  let current = Math.max(
+    0,
+    pages.findIndex((page) => page.classList.contains('on')),
+  );
+  let live: gsap.core.Timeline | undefined;
   let turning: gsap.core.Timeline | undefined;
 
   const drawSketch = (page: HTMLElement) =>
@@ -25,17 +32,29 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
     gsap.set(pages, { clearProps: 'transform,zIndex' });
   };
 
+  /** The parts of the open sketch move in a loop, once it is drawn. */
+  const liven = () => {
+    live?.revert();
+    const sketch = pages[current]?.querySelector('.sketch');
+    live = sketch && !calm && !signal.aborted ? startLive(sketch) : undefined;
+  };
+  signal.addEventListener('abort', () => live?.revert());
+  const markThumb = () =>
+    thumbs.forEach((thumb, position) => {
+      if (position === current) thumb.setAttribute('aria-current', 'true');
+      else thumb.removeAttribute('aria-current');
+    });
+
   const show = (index: number, direction: 1 | -1) => {
     const next = (index + pages.length) % pages.length;
     const from = pages[current];
     const to = pages[next];
     if (!from || !to || from === to) return;
     settle();
-    thumbs.forEach((thumb, position) => {
-      if (position === next) thumb.setAttribute('aria-current', 'true');
-      else thumb.removeAttribute('aria-current');
-    });
+    live?.revert();
+    live = undefined;
     current = next;
+    markThumb();
     to.classList.add('on');
     if (calm) {
       from.classList.remove('on');
@@ -48,7 +67,10 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
     const under = { xPercent: 0, x: 22, y: 13, rotation: 0 };
     const top = { xPercent: 0, x: 0, y: 0, rotation: 0 };
     turning = gsap.timeline({
-      onComplete: settle,
+      onComplete: () => {
+        settle();
+        liven();
+      },
     });
     if (direction === 1) {
       turning
@@ -75,16 +97,29 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
   });
   onSwipe(root, step, signal);
 
-  const first = pages[0];
-  if (first && !calm) {
-    const drawing = drawSketch(first).pause();
-    gsap.timeline({
-      scrollTrigger: {
-        trigger: root,
-        start: 'top 70%',
-        once: true,
-        onEnter: () => drawing.play(),
-      },
-    });
-  }
+  markThumb();
+  if (calm) return;
+  const open = pages[current];
+  const arriving = document.documentElement.dataset['morphed'];
+  let drawing = open && !arriving ? drawSketch(open).pause() : undefined;
+  drawing?.eventCallback('onComplete', () => {
+    drawing = undefined;
+    liven();
+  });
+  ScrollTrigger.create({
+    trigger: root,
+    start: 'top 70%',
+    once: true,
+    onEnter: () => {
+      if (drawing) drawing.play();
+      else liven();
+    },
+  });
+  // Nothing moves out of sight.
+  ScrollTrigger.create({
+    trigger: root,
+    start: 'top bottom',
+    end: 'bottom top',
+    onToggle: ({ isActive }) => live?.paused(!isActive),
+  });
 };

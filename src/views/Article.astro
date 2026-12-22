@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import Sketch from '../components/Sketch.astro';
+import LiveSketch from '../components/LiveSketch.astro';
 import Layout from '../layouts/Layout.astro';
 import { readingMinutes, slug, type Article } from '../lib/content';
 import { formatDate, t, url, type Lang } from '../lib/i18n';
@@ -60,9 +60,7 @@ const jsonLd = {
           </li>
         ))}
       </ul>
-      <div class="sketch">
-        <Sketch name="article" loading="eager" />
-      </div>
+      <LiveSketch name="article" morph={`article-${slug(article)}`} />
       <p class="lead">{data.description}</p>
       <div class="prose">
         <Content />

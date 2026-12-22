@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import ProjectTitle from '../components/ProjectTitle.astro';
-import Sketch from '../components/Sketch.astro';
+import LiveSketch from '../components/LiveSketch.astro';
 import Tile from '../components/Tile.astro';
 import Layout from '../layouts/Layout.astro';
 import { getSkills, skillName, slug, type Project } from '../lib/content';
@@ -63,9 +63,7 @@ const jsonLd = {
             )}
           </div>
         </div>
-        <div class="sketch">
-          <Sketch name={data.sketch} loading="eager" />
-        </div>
+        <LiveSketch name={data.sketch} morph={`project-${slug(project)}`} />
       </div>
     </div>
   </section>

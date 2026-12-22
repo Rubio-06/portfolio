@@ -20,6 +20,16 @@ export const FAMILIES = [
   'games',
   'electronics',
 ] as const;
+/** Drawings made by scripts/draw.mjs. */
+export const SKETCHES = [
+  'dashboard',
+  'analytics',
+  'portfolio',
+  'showcase',
+  'shop',
+  'cms',
+  'article',
+] as const;
 export const LEVELS = ['notions', 'basics', 'regular', 'confident'] as const;
 
 const skills = defineCollection({
@@ -44,7 +54,7 @@ const projects = defineCollection({
     title: z.string(),
     description: z.string(),
     intro: z.string().optional(),
-    sketch: z.enum(['dashboard', 'showcase', 'shop', 'cms', 'article']),
+    sketch: z.enum(SKETCHES),
     skills: z.array(z.string()).min(1),
     setting,
     access: z.enum(['public', 'private']),

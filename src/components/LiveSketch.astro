@@ -1,0 +1,26 @@
+---
+import type { Project } from '../lib/content';
+
+interface Props {
+  name: Project['data']['sketch'];
+  /** Same key on two pages: the drawing travels from one to the other. */
+  morph: string;
+}
+const { name, morph } = Astro.props;
+
+// Inlined, unlike the thumbnails, so that its parts can move.
+const drawings = import.meta.glob<string>('../drawings/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+---
+
+<div
+  class="sketch"
+  aria-hidden="true"
+  data-live
+  data-motion
+  data-morph={morph}
+  set:html={drawings[`../drawings/${name}.svg`]}
+/>

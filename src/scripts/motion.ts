@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initBook } from './book';
 import { initCareer } from './career';
 import { initLandscape } from './landscape';
+import { initLive } from './live';
 import { initMarquee } from './marquee';
 import { initSkills } from './skills';
 
@@ -19,6 +20,7 @@ export const initMotion = (signal: AbortSignal) => {
     initMarquee(signal);
     if (!calm) {
       initLandscape(signal);
+      initLive(signal);
       initCareer();
     }
   });

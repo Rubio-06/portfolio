@@ -82,8 +82,8 @@ const skills = (await getSkills()).map((skill) => ({
                   <>
                     <ul class="related">
                       {skill.projects.slice(0, 2).map((project) => (
-                        <li class="framed">
-                          <span class="sketch">
+                        <li class="framed" data-morph-scope>
+                          <span class="sketch" data-morph={`project-${slug(project)}`}>
                             <Sketch name={project.data.sketch} />
                           </span>
                           <a

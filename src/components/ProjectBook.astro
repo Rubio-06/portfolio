@@ -1,7 +1,8 @@
 ---
-import type { Project } from '../lib/content';
+import { slug, type Project } from '../lib/content';
 import { t, type Lang } from '../lib/i18n';
 import Icon from './Icon.astro';
+import LiveSketch from './LiveSketch.astro';
 import ProjectActions from './ProjectActions.astro';
 import ProjectTitle from './ProjectTitle.astro';
 import Sketch from './Sketch.astro';
@@ -13,13 +14,6 @@ interface Props {
 }
 const { projects, lang } = Astro.props;
 const ui = t(lang).projects;
-
-// Inlined, unlike the thumbnails: the sketch of the open page draws itself.
-const drawings = import.meta.glob<string>('../drawings/*.svg', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
 ---
 
 <div data-book data-motion>
@@ -28,12 +22,8 @@ const drawings = import.meta.glob<string>('../drawings/*.svg', {
     <div class="sheet mid framed"></div>
     <div class="pages" aria-live="polite">
       {projects.map((project, index) => (
-        <article class:list={['page', 'framed', index === 0 && 'on']}>
-          <div
-            class="sketch"
-            aria-hidden="true"
-            set:html={drawings[`../drawings/${project.data.sketch}.svg`]}
-          />
+        <article class:list={['page', 'framed', index === 0 && 'on']} data-morph-scope>
+          <LiveSketch name={project.data.sketch} morph={`project-${slug(project)}`} />
           <div class="body">
             <ProjectTitle project={project} as="h3" logoWidth={250} />
             <p>{project.data.description}</p>

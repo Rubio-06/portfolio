@@ -1,8 +1,8 @@
 ---
 import Filters from '../components/Filters.astro';
+import LiveSketch from '../components/LiveSketch.astro';
 import ProjectActions from '../components/ProjectActions.astro';
 import ProjectTitle from '../components/ProjectTitle.astro';
-import Sketch from '../components/Sketch.astro';
 import SkillTags from '../components/SkillTags.astro';
 import Layout from '../layouts/Layout.astro';
 import { getProjects, getSkills, skillName, slug } from '../lib/content';
@@ -69,14 +69,13 @@ const settings = [...new Set(projects.map(({ data }) => data.setting))];
             class="card framed"
             id={slug(project)}
             data-item
+            data-morph-scope
             data-skill={project.data.skills.join(' ')}
             data-year={project.data.year}
             data-setting={project.data.setting}
             data-access={project.data.access}
           >
-            <div class="sketch">
-              <Sketch name={project.data.sketch} loading="eager" />
-            </div>
+            <LiveSketch name={project.data.sketch} morph={`project-${slug(project)}`} />
             <div class="body">
               <ProjectTitle project={project} as="h2" logoWidth={170} />
               <p>{project.data.description}</p>

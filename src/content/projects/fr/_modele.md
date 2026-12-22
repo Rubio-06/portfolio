@@ -1,7 +1,7 @@
 ---
 title: Nom du projet
 description: Une phrase qui résume le projet.
-sketch: showcase # dashboard, showcase, shop, cms ou article
+sketch: showcase # dashboard, analytics, portfolio, showcase, shop, cms ou article
 skills: [astro, tailwind] # noms des fichiers de src/content/skills
 setting: personal # business, personal, studies ou apprenticeship
 access: public # public ou private : le code est-il visible ?
