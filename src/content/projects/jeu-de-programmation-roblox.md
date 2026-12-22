@@ -6,4 +6,4 @@ stack: [Roblox Studio]
 order: 3
 ---
 
-Un projet de jeu inspiré de *The Farmer Was Replaced* : le joueur écrit de vrais programmes, dans un éditeur de code intégré au jeu, pour faire tourner sa ferme.
+Un projet de jeu inspiré de _The Farmer Was Replaced_ : le joueur écrit de vrais programmes, dans un éditeur de code intégré au jeu, pour faire tourner sa ferme.

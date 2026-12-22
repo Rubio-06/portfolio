@@ -10,15 +10,13 @@ const { projects, heading: Heading = 'h2' } = Astro.props;
 ---
 
 <ul class="entries">
-  {
-    projects.map(({ id, data }) => (
-      <li>
-        <Heading>
-          <a href={`/projets/${id}`}>{data.title}</a>
-        </Heading>
-        <p>{data.description}</p>
-        <p class="meta">{[data.status, ...data.stack].join(' · ')}</p>
-      </li>
-    ))
-  }
+  {projects.map(({ id, data }) => (
+    <li>
+      <Heading>
+        <a href={`/projets/${id}`}>{data.title}</a>
+      </Heading>
+      <p>{data.description}</p>
+      <p class="meta">{[data.status, ...data.stack].join(' · ')}</p>
+    </li>
+  ))}
 </ul>

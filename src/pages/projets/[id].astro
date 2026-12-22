@@ -13,11 +13,15 @@ const { Content } = await render(Astro.props.project);
 
 <Layout title={data.title} description={data.description}>
   <article>
-    <p class="back"><a href="/projets">Tous les projets</a></p>
+    <p class="back">
+      <a href="/projets">Tous les projets</a>
+    </p>
     <h1>{data.title}</h1>
     <p class="lead">{data.description}</p>
     <p class="meta">{[data.status, ...data.stack].join(' · ')}</p>
-    <div class="prose"><Content /></div>
+    <div class="prose">
+      <Content />
+    </div>
     <ExternalLinks links={data.links} />
   </article>
 </Layout>

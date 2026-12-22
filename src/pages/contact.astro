@@ -9,7 +9,8 @@ import { SITE } from '../lib/site';
 >
   <h1>Contact</h1>
   <p class="lead">
-    Un projet, une question ? Écrivez-moi ici ou à <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+    Un projet, une question ? Écrivez-moi ici ou à <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    .
   </p>
 
   <form id="contact" method="post" action="/api/contact">
@@ -23,7 +24,13 @@ import { SITE } from '../lib/site';
     </div>
     <div class="field">
       <label for="message">Message</label>
-      <textarea id="message" name="message" rows="7" required minlength="10" maxlength="5000"
+      <textarea
+        id="message"
+        name="message"
+        rows="7"
+        required
+        minlength="10"
+        maxlength="5000"
       ></textarea>
     </div>
     {/* Honeypot: people never see this field, bots fill it in. */}
@@ -32,10 +39,12 @@ import { SITE } from '../lib/site';
       <input id="website" name="website" tabindex="-1" autocomplete="off" />
     </div>
     <p class="meta">
-      Votre nom, votre adresse et votre message servent uniquement à vous répondre. Vous recevrez une
-      confirmation par e-mail.
+      Votre nom, votre adresse et votre message servent uniquement à vous répondre. Vous recevrez
+      une confirmation par e-mail.
     </p>
-    <button class="button" type="submit">Envoyer le message</button>
+    <button class="button" type="submit">
+      Envoyer le message
+    </button>
     <p id="status" role="status"></p>
   </form>
 </Layout>
@@ -63,8 +72,7 @@ import { SITE } from '../lib/site';
       if (result.ok) form.reset();
     } catch {
       status.dataset['state'] = 'error';
-      status.textContent =
-        "Le message n'est pas parti. Vérifiez votre connexion, puis réessayez.";
+      status.textContent = "Le message n'est pas parti. Vérifiez votre connexion, puis réessayez.";
     } finally {
       button.disabled = false;
     }

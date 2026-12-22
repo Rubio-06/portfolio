@@ -58,29 +58,39 @@ const structuredData = jsonLd && JSON.stringify(jsonLd).replace(/</g, '\\u003c')
     {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
   </head>
   <body>
-    <a class="skip" href="#contenu">Aller au contenu</a>
+    <a class="skip" href="#contenu">
+      Aller au contenu
+    </a>
     <header class="site-header wrap">
-      <a class="brand" href="/">{SITE.name}</a>
+      <a class="brand" href="/">
+        {SITE.name}
+      </a>
       <nav aria-label="Navigation principale">
         <ul>
-          {
-            NAV.map(({ href, label }) => (
-              <li>
-                <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>
-                  {label}
-                </a>
-              </li>
-            ))
-          }
+          {NAV.map(({ href, label }) => (
+            <li>
+              <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>
+                {label}
+              </a>
+            </li>
+          ))}
         </ul>
       </nav>
     </header>
-    <main id="contenu" class="wrap"><slot /></main>
+    <main id="contenu" class="wrap">
+      <slot />
+    </main>
     <footer class="site-footer wrap">
-      <p>© {new Date().getFullYear()} {SITE.name}</p>
+      <p>
+        © {new Date().getFullYear()} {SITE.name}
+      </p>
       <ul>
-        <li><a href={KITSUNIT.url}>{KITSUNIT.name}, ma micro-entreprise</a></li>
-        <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+        <li>
+          <a href={KITSUNIT.url}>{KITSUNIT.name}, ma micro-entreprise</a>
+        </li>
+        <li>
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </li>
       </ul>
     </footer>
   </body>

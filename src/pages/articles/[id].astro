@@ -30,13 +30,17 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <article>
-    <p class="back"><a href="/articles">Tous les articles</a></p>
+    <p class="back">
+      <a href="/articles">Tous les articles</a>
+    </p>
     <h1>{data.title}</h1>
     <p class="meta">
       <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
       {data.tags.length > 0 && ` · ${data.tags.join(', ')}`}
     </p>
-    <div class="prose"><Content /></div>
+    <div class="prose">
+      <Content />
+    </div>
     <ExternalLinks links={data.links} />
   </article>
 </Layout>
