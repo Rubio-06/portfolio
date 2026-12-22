@@ -1,0 +1,75 @@
+---
+import { render } from 'astro:content';
+import ProjectList from '../components/ProjectList.astro';
+import Layout from '../layouts/Layout.astro';
+import { getProjects, getSkills } from '../lib/content';
+import { KITSUNIT, SITE } from '../lib/site';
+
+const projects = await getProjects();
+const skills = await Promise.all(
+  (await getSkills()).map(async (skill) => ({ ...skill.data, ...(await render(skill)) })),
+);
+
+const url = new URL('/', Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${url}#site`, url, name: SITE.name, inLanguage: 'fr-FR' },
+    {
+      '@type': 'Person',
+      '@id': `${url}#rubio`,
+      name: SITE.name,
+      url,
+      email: SITE.email,
+      jobTitle: SITE.role,
+      knowsAbout: skills.flatMap((skill) => skill.items),
+      worksFor: { '@type': 'Organization', name: KITSUNIT.name, url: KITSUNIT.url },
+    },
+  ],
+};
+---
+
+<Layout jsonLd={jsonLd}>
+  <section class="intro">
+    <h1>Rubio Abela, développeur web et applications</h1>
+    <p class="lead">
+      Je conçois et développe des sites, des applications web et des outils sur mesure, de la
+      maquette à la mise en ligne.
+    </p>
+    <p>
+      Je travaille surtout en TypeScript, côté interface comme côté serveur. J'ai fondé <a
+        href={KITSUNIT.url}>{KITSUNIT.name}</a
+      >, ma micro-entreprise de développement. À côté, j'aime le jeu vidéo, la 3D et la création de
+      contenu, et j'en tire souvent mes projets personnels.
+    </p>
+    {SITE.openToWork && <p><strong>{SITE.openToWork}</strong></p>}
+    <p class="actions">
+      <a class="button" href="/contact">Me contacter</a>
+      <a href="/projets">Voir mes projets</a>
+    </p>
+  </section>
+
+  <section id="competences">
+    <h2>Compétences</h2>
+    <div class="skills">
+      {
+        skills.map(({ title, items, Content }) => (
+          <div>
+            <h3>{title}</h3>
+            <ul class="tags">
+              {items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <Content />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section>
+    <h2>Projets</h2>
+    <ProjectList projects={projects.slice(0, 3)} heading="h3" />
+  </section>
+</Layout>
