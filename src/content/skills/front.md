@@ -4,7 +4,7 @@ items:
   - Tailwind CSS
   - React
   - Astro
-  - Next.js
+  - Vite
   - shadcn/ui
   - TanStack Query
   - TanStack Router
