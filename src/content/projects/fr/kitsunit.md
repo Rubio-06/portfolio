@@ -19,10 +19,10 @@ Présenter mes prestations, suivre chaque client et chaque projet au même endro
 
 ## Ce que j'ai construit
 
-- Un site public en français et en anglais, avec des adresses traduites.
-- Un espace client pour suivre ses projets et ses documents.
+- Un site public **en français et en anglais**, avec des adresses traduites.
+- Un **espace client** pour suivre ses projets et ses documents.
 - Une administration pour gérer les clients, les projets et leurs étapes.
-- Une API avec connexion par invitation et double authentification.
+- Une API avec connexion par invitation et **double authentification**.
 
 ## Où j'en suis
 

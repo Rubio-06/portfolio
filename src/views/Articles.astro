@@ -89,7 +89,9 @@ const settings = [...new Set(articles.flatMap(({ data }) => data.setting ?? []))
                   <p>{article.data.description}</p>
                   <ul class="tags">
                     {article.data.tags.map((topic) => (
-                      <li class="tag">{topic}</li>
+                      <li class="tag" data-tag={topic}>
+                        {topic}
+                      </li>
                     ))}
                   </ul>
                   <p class="muted small">

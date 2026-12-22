@@ -19,10 +19,10 @@ Present my services, follow every client and every project in one place, and giv
 
 ## What I built
 
-- A public website in French and English, with translated addresses.
+- A public website in **French and English**, with translated addresses.
 - A client area to follow projects and documents.
 - An admin area to manage clients, projects and their steps.
-- An API with sign-in by invitation and two-factor authentication.
+- An API with sign-in by invitation and **two-factor authentication**.
 
 ## Where it stands
 

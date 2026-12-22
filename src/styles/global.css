@@ -1094,6 +1094,60 @@ body:has(.lost) .to-top {
   }
 }
 
+/* Words put forward, underlined as with a pencil. */
+mark,
+.prose strong {
+  position: relative;
+  background: none;
+  color: var(--accent);
+  font-weight: 700;
+}
+mark {
+  display: inline-block;
+}
+mark::after {
+  content: '';
+  position: absolute;
+  inset: auto -2px -4px;
+  height: 7px;
+  background: var(--accent);
+  mask: var(--mask-underline) center / 100% 100% no-repeat;
+  animation: underline 0.45s ease-out;
+}
+@keyframes underline {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.summary {
+  font-size: 1.1875rem;
+  line-height: 1.75;
+}
+.tag.match {
+  border-color: var(--accent);
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 700;
+}
+/* The focus colours the drawn outline itself. */
+.box :focus-visible,
+.choice > button:focus-visible {
+  outline: none;
+}
+.box:focus-within,
+.choice > button:focus-visible {
+  background: var(--tint);
+}
+.box:focus-within::after,
+.choice > button:focus-visible::after {
+  inset: -9px;
+  border-width: 19px;
+  border-image-source: var(--frame-accent);
+}
+
 /* Lists of projects and articles */
 .filters {
   display: flex;
@@ -1219,17 +1273,50 @@ body:has(.lost) .to-top {
 .card {
   transition:
     translate 0.3s ease-out,
-    rotate 0.3s ease-out,
-    box-shadow 0.3s ease-out;
+    rotate 0.3s ease-out;
 }
 .card:hover,
 .card:focus-within {
   z-index: 1;
   translate: -5px -7px;
   rotate: -0.6deg;
-  box-shadow:
-    10px 12px 0 -1px var(--tint),
-    10px 12px 0 0.5px var(--stroke);
+}
+/* The sheet under the card, drawn like it. Only the part that sticks out is shown. */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border: 14px solid transparent;
+  border-image: var(--frame-2) 14 stretch;
+  background: linear-gradient(var(--tint), var(--tint)) center / calc(100% - 16px) calc(100% - 16px)
+    no-repeat border-box;
+  clip-path: polygon(
+    calc(100% - 7px) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 calc(100% - 7px),
+    calc(100% - 7px) calc(100% - 7px)
+  );
+  opacity: 0;
+  transition:
+    translate 0.3s ease-out,
+    clip-path 0.3s ease-out,
+    opacity 0.1s;
+  pointer-events: none;
+}
+.card:hover::before,
+.card:focus-within::before {
+  translate: 11px 13px;
+  clip-path: polygon(
+    calc(100% - 18px) 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 calc(100% - 20px),
+    calc(100% - 18px) calc(100% - 20px)
+  );
+  opacity: 1;
 }
 .card:hover::after {
   border-image-source: var(--frame-accent);

@@ -177,6 +177,31 @@ const fr = {
     searchArticles: 'Un article, un sujet…',
     active: 'Filtres actifs',
     remove: 'Retirer :',
+    /** Sentence under the filters: singular then plural. */
+    sentence: {
+      skill: {
+        start: ['Vous trouverez ci-dessous le projet', 'Vous trouverez ci-dessous les projets'],
+        verb: ['réalisé', 'réalisés'],
+        tags: 'avec',
+        tagsFirst: false,
+      },
+      topic: {
+        start: ["Vous trouverez ci-dessous l'article", 'Vous trouverez ci-dessous les articles'],
+        verb: ['écrit', 'écrits'],
+        tags: 'sur',
+        tagsFirst: true,
+      },
+      setting: {
+        business: 'en micro-entreprise',
+        personal: 'à titre personnel',
+        studies: 'pendant mes études',
+        apprenticeship: 'en alternance',
+      },
+      year: 'en',
+      access: { public: 'dont le code est public', private: 'dont le code est privé' },
+      search: ['qui correspond à', 'qui correspondent à'],
+      and: 'et',
+    },
   },
   articles: {
     title: 'Veille et articles',
@@ -374,6 +399,30 @@ const en: typeof fr = {
     searchArticles: 'An article, a topic…',
     active: 'Active filters',
     remove: 'Remove:',
+    sentence: {
+      skill: {
+        start: ['Below is the project', 'Below are the projects'],
+        verb: ['made', 'made'],
+        tags: 'with',
+        tagsFirst: false,
+      },
+      topic: {
+        start: ['Below is the article', 'Below are the articles'],
+        verb: ['written', 'written'],
+        tags: 'about',
+        tagsFirst: true,
+      },
+      setting: {
+        business: 'for my micro-business',
+        personal: 'on my own',
+        studies: 'during my studies',
+        apprenticeship: 'during my apprenticeship',
+      },
+      year: 'in',
+      access: { public: 'with public code', private: 'with private code' },
+      search: ['matching', 'matching'],
+      and: 'and',
+    },
   },
   articles: {
     title: 'Articles',

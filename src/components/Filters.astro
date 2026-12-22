@@ -20,7 +20,7 @@ const { lang, tag, tags, selects, count, words } = Astro.props;
 const ui = t(lang).filters;
 ---
 
-<form class="filters" data-filters data-tag={tag}>
+<form class="filters" data-filters data-tag={tag} data-sentence={JSON.stringify(ui.sentence)}>
   <label class="search">
     <span class="choice-label">{ui.search}</span>
     <span class="box framed">
@@ -65,6 +65,7 @@ const ui = t(lang).filters;
       {ui.reset}
     </button>
   </div>
+  <p class="summary" data-summary hidden></p>
   <template>
     <li>
       <button class="tag removable" type="button">
