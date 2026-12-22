@@ -16,12 +16,17 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
   const strip = dialog.querySelector<HTMLElement>('.strip');
   const scroll = dialog.querySelector<HTMLElement>('.scroll');
   const at = (index: number) => (index + buttons.length) % buttons.length;
+  const bar = dialog.querySelector<HTMLElement>('.bar');
+  if (bar) bar.hidden = buttons.length < 2;
   let current = 0;
   let motion: gsap.core.Timeline | undefined;
 
   const fillStrip = () => {
     const narrow = matchMedia('(max-width: 800px)').matches;
-    const around = narrow ? [-1, 0, 1] : [-2, -1, 0, 1, 2];
+    // Never the same skill twice when there are only a few.
+    const around = [-2, -1, 0, 1, 2]
+      .filter((offset) => !narrow || Math.abs(offset) < 2)
+      .filter((offset) => (offset < 0 ? 1 - 2 * offset : 2 * offset) <= buttons.length);
     strip?.replaceChildren(
       ...around.map((offset) => {
         const item = document.createElement('li');

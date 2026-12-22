@@ -3,10 +3,18 @@ import External from '../components/External.astro';
 import { render } from 'astro:content';
 import ProjectTitle from '../components/ProjectTitle.astro';
 import LiveSketch from '../components/LiveSketch.astro';
+import SkillDialog from '../components/SkillDialog.astro';
 import Tile from '../components/Tile.astro';
 import Layout from '../layouts/Layout.astro';
 import { asset } from '../lib/assets';
-import { getSkills, projectFacts, skillName, slug, type Project } from '../lib/content';
+import {
+  getProjects,
+  getSkills,
+  projectFacts,
+  skillName,
+  slug,
+  type Project,
+} from '../lib/content';
 import { t, url, type Lang } from '../lib/i18n';
 import { SITE } from '../lib/site';
 
@@ -87,17 +95,18 @@ const jsonLd = {
       </div>
       <div class="side">
         <h2 class="aside-title">{ui.projects.used}</h2>
-        <ul class="used">
+        <ul class="used" data-skills>
           {skills.map((skill) => (
             <li>
-              <a href={`${url('projects', lang)}?skill=${skill.id}`}>
+              <button class="skill" type="button" aria-haspopup="dialog" data-skill={skill.id}>
                 <Tile icon={skill.data.icon} size={26} />
-                {skillName(skill, lang)}
-              </a>
+                <span>{skillName(skill, lang)}</span>
+              </button>
             </li>
           ))}
         </ul>
       </div>
     </div>
   </section>
+  <SkillDialog projects={await getProjects(lang)} lang={lang} current={project} />
 </Layout>

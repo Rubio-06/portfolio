@@ -8,7 +8,10 @@ const find = (scope: ParentNode) => scope.querySelector<HTMLElement>('[data-morp
 const departing = (source: Element | undefined): HTMLElement | null => {
   const scope = source?.closest('[data-morph-scope]');
   if (scope) return find(scope);
-  const all = document.querySelectorAll<HTMLElement>('[data-morph]');
+  // The window of the skills holds small copies of the drawings: they do not count.
+  const all = [...document.querySelectorAll<HTMLElement>('[data-morph]')].filter(
+    (drawing) => !drawing.closest('dialog'),
+  );
   if (all.length === 1) return all[0] ?? null;
   return document.querySelector<HTMLElement>('.page.on [data-morph]');
 };

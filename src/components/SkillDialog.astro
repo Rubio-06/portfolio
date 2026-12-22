@@ -9,14 +9,19 @@ import Tile from './Tile.astro';
 interface Props {
   projects: Project[];
   lang: Lang;
+  /** On the page of a project: only its skills, and the other projects shown first. */
+  current?: Project;
 }
-const { projects, lang } = Astro.props;
+const { projects, lang, current } = Astro.props;
 const ui = t(lang);
-const skills = (await getSkills()).map((skill) => ({
+const others = projects.filter(({ id }) => id !== current?.id);
+const listed = current ? [...others, current] : projects;
+const shown = (await getSkills()).filter(({ id }) => !current || current.data.skills.includes(id));
+const skills = shown.map((skill) => ({
   id: skill.id,
   ...skill.data,
   name: skillName(skill, lang),
-  projects: projects.filter(({ data }) => data.skills.includes(skill.id)),
+  projects: listed.filter(({ data }) => data.skills.includes(skill.id)),
 }));
 ---
 
@@ -97,7 +102,9 @@ const skills = (await getSkills()).map((skill) => ({
                             <span class="muted small">
                               {project.data.status === 'soon'
                                 ? ui.projects.soon
-                                : `${ui.settings[project.data.setting]}, ${project.data.year}`}
+                                : [ui.settings[project.data.setting], project.data.year]
+                                    .filter(Boolean)
+                                    .join(', ')}
                             </span>
                           </a>
                         </li>

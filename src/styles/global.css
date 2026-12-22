@@ -1424,16 +1424,23 @@ mark::after {
   gap: 14px;
   margin-top: 18px;
 }
-.used a {
-  display: flex;
+.skill-dialog .bar[hidden] {
+  display: none;
+}
+.used .skill {
+  flex-direction: row;
+  width: auto;
+  font-size: inherit;
+  text-align: left;
   align-items: center;
   gap: 14px;
   font-weight: 500;
 }
-.used a:hover {
+.used .skill:hover {
   color: var(--accent);
 }
 .used .tile {
+  margin: 0;
   width: 46px;
   height: 46px;
 }
@@ -2068,6 +2075,9 @@ mark::after {
     margin-top: 18px;
   }
   /* Only the open project, centred between the arrows. */
+  .strip .skill {
+    font-size: 0.75rem;
+  }
   .thumbs li:not(:has([aria-current])) {
     display: none;
   }
