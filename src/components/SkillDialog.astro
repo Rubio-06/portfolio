@@ -46,16 +46,18 @@ const skills = (await getSkills()).map((skill) => ({
                   {skill.level && (
                     <>
                       <h3>{ui.skill.level}</h3>
-                      <ul class="level">
-                        {LEVELS.map((level, index) => (
-                          <li
-                            class:list={[index <= reached && 'on']}
-                            aria-current={index === reached ? 'true' : undefined}
-                          >
-                            {ui.levels[level]}
-                          </li>
-                        ))}
-                      </ul>
+                      <div class="level">
+                        <div class="gauge" aria-hidden="true">
+                          <div class="fill" style={`--level:${reached + 1}`} />
+                        </div>
+                        <ol>
+                          {LEVELS.map((level, index) => (
+                            <li aria-current={index === reached ? 'true' : undefined}>
+                              {ui.levels[level]}
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
                     </>
                   )}
                   {skill.since && (
@@ -79,7 +81,7 @@ const skills = (await getSkills()).map((skill) => ({
                 {skill.projects.length > 0 ? (
                   <>
                     <ul class="related">
-                      {skill.projects.slice(0, 3).map((project) => (
+                      {skill.projects.slice(0, 2).map((project) => (
                         <li class="framed">
                           <span class="sketch">
                             <Sketch name={project.data.sketch} />

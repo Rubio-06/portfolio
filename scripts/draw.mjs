@@ -158,9 +158,9 @@ const landscape = () => {
     g.close();
   }
   for (const [x, y] of [
-    [560, 60],
-    [610, 84],
-    [530, 96],
+    [790, 60],
+    [840, 84],
+    [760, 96],
   ]) {
     g.open('bird').curve(`M${x} ${y}q10 -12 18 0q9 -12 18 0`, { strokeWidth: 1.5, roughness: 0.6 });
     g.close();

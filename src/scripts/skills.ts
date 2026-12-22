@@ -50,7 +50,11 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
     return panel;
   };
 
-  /** The sheet turns like a page: away to the left going forward, back from it going backward. */
+  /** The level bar fills up each time a sheet arrives. */
+  const fillLevel = (panel: HTMLElement) =>
+    gsap.from(panel.querySelectorAll('.fill'), { scaleX: 0, duration: 0.6, ease: 'power2.out' });
+
+  /** The sheets slide side by side: to the left going forward, to the right going backward. */
   const turn = (index: number, direction: 1 | -1) => {
     motion?.progress(1);
     const from = panels[current];
@@ -59,23 +63,17 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
     if (focused) strip?.querySelector<HTMLElement>('[aria-current]')?.focus();
     if (!from || !to || from === to || calm) return;
     from.hidden = false;
-    const away = { rotationY: -80, opacity: 0 };
-    const flat = { rotationY: 0, opacity: 1 };
     motion = gsap.timeline({
+      defaults: { duration: 0.42, ease: 'power2.inOut' },
       onComplete: () => {
         from.hidden = true;
         gsap.set([from, to], { clearProps: 'all' });
       },
     });
-    if (direction === 1) {
-      motion
-        .fromTo(from, flat, { ...away, duration: 0.4, ease: 'power2.in' })
-        .from(to, { opacity: 0, duration: 0.3 }, 0.2);
-    } else {
-      motion
-        .to(from, { opacity: 0, duration: 0.25 })
-        .fromTo(to, away, { ...flat, duration: 0.45 }, 0.05);
-    }
+    motion
+      .fromTo(from, { xPercent: 0 }, { xPercent: -104 * direction }, 0)
+      .fromTo(to, { xPercent: 104 * direction }, { xPercent: 0 }, 0)
+      .add(fillLevel(to), 0.25);
   };
 
   /** The icon grows from the tile that was clicked, and the window draws itself around it. */
@@ -84,11 +82,11 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
     const panel = select(index);
     dialog.showModal();
     const tile = panel?.querySelector<HTMLElement>('.tile');
-    if (calm || !tile || !source) return;
+    if (calm || !panel || !tile || !source) return;
     const target = tile.getBoundingClientRect();
     const rest = [
       dialog.querySelector('.close'),
-      ...(panel?.querySelectorAll('.sheet-head > div, .sheet-body > *') ?? []),
+      ...panel.querySelectorAll('.sheet-head > div, .sheet-body > *'),
       dialog.querySelector('.bar'),
     ].filter((element) => element !== null);
     dialog.classList.add('moving');
@@ -113,7 +111,8 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
       )
       .from('.edge.t, .edge.b', { scaleX: 0, transformOrigin: 'left', duration: 0.5 }, 0.15)
       .from('.edge.l, .edge.r', { scaleY: 0, transformOrigin: 'top', duration: 0.5 }, 0.25)
-      .from(rest, { opacity: 0, y: 10, duration: 0.3, stagger: 0.05 }, 0.4);
+      .from(rest, { opacity: 0, y: 10, duration: 0.3, stagger: 0.05 }, 0.4)
+      .add(fillLevel(panel), 0.55);
   };
 
   const close = () => {

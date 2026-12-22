@@ -108,7 +108,12 @@ const fr = {
       text: 'Des montages, des capteurs et du code embarqué.',
     },
   },
-  levels: { notions: 'Notions', basics: 'Bases', regular: 'Régulier', confident: "À l'aise" },
+  levels: {
+    notions: 'Notions',
+    basics: 'Bases',
+    regular: 'Intermédiaire',
+    confident: 'Avancé',
+  },
   skill: {
     unfold: 'Afficher ou masquer :',
     level: 'Niveau',
@@ -288,7 +293,12 @@ const en: typeof fr = {
     games: { name: 'Video games and 3D', text: 'Game mechanics, scenes and models.' },
     electronics: { name: 'Electronics', text: 'Circuits, sensors and embedded code.' },
   },
-  levels: { notions: 'Notions', basics: 'Basics', regular: 'Regular', confident: 'Comfortable' },
+  levels: {
+    notions: 'Notions',
+    basics: 'Basics',
+    regular: 'Intermediate',
+    confident: 'Advanced',
+  },
   skill: {
     unfold: 'Show or hide:',
     level: 'Level',
