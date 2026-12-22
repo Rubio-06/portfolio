@@ -31,3 +31,7 @@ Pour un projet ou un article, copier `_modele.md` sous un autre nom : le nom du 
 - `main` : version en ligne. On y fusionne `dev` pour publier.
 
 Voir [docs/deploiement.md](docs/deploiement.md) pour Coolify, Resend et le DNS.
+
+## Licence
+
+Le code est sous [licence MIT](LICENSE) : il peut être réutilisé librement, en gardant la mention de copyright. Les contenus personnels (textes de présentation, parcours, projets et articles, dans `src/content/` et `src/pages/`) restent la propriété de Rubio Abela. Merci de les remplacer par les vôtres.

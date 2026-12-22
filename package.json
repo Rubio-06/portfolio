@@ -2,6 +2,12 @@
   "name": "portfolio",
   "version": "0.1.0",
   "private": true,
+  "description": "Portfolio de Rubio Abela, développeur web.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Rubio-06/portfolio.git"
+  },
   "type": "module",
   "packageManager": "pnpm@10.34.6",
   "engines": {
