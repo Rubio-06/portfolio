@@ -27,6 +27,19 @@ const EFFECTS: Record<string, Effect> = {
     gsap
       .timeline()
       .fromTo(part, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, ease: 'power2.out' }),
+  // The scale is on the lines and the movement on the group: an SVG origin would shift the path.
+  fly: (part, svgOrigin) =>
+    gsap
+      .timeline()
+      .fromTo(part, { x: -150, y: 40 }, { x: 0, y: 0, duration: 1.5, ease: 'power2.out' })
+      .fromTo(
+        part.children,
+        { scale: 0.2, rotation: -18, svgOrigin },
+        { scale: 1, rotation: 0, svgOrigin, duration: 1.5, ease: 'power2.out' },
+        0,
+      )
+      .fromTo(part, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0)
+      .to(part, { y: -6, duration: 0.8, repeat: 3, yoyo: true, ease: 'sine.inOut' }),
   spin: (part, svgOrigin) =>
     gsap
       .timeline()

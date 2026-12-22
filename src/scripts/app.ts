@@ -1,4 +1,3 @@
-import { navigate } from 'astro:transitions/client';
 import { initContact } from './contact';
 import { initFilters } from './filters';
 import { initHeader } from './header';
@@ -14,7 +13,7 @@ document.addEventListener('astro:page-load', () => {
   const { signal } = page;
   initHeader(signal);
   initFilters(signal);
-  initContact(signal, navigate);
+  initContact(signal);
   if (document.querySelector('[data-motion]')) {
     void import('./motion').then(({ initMotion }) => {
       if (!signal.aborted) initMotion(signal);

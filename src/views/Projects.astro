@@ -90,12 +90,15 @@ const settings = [...new Set(projects.map(({ data }) => data.setting))];
           </article>
         ))}
       </div>
-      <p class="note" data-none hidden>
-        {ui.projects.none}{' '}
-        <button class="link" type="button" data-reset>
-          {ui.filters.reset}
-        </button>
-      </p>
+      <div class="empty nothing" data-none hidden>
+        <LiveSketch name="nothing" />
+        <div class="body">
+          <h2>{ui.projects.none}</h2>
+          <button class="button" type="button" data-reset>
+            {ui.filters.reset}
+          </button>
+        </div>
+      </div>
       <p class="note">
         {ui.projects.clients}{' '}
         <External class="link" href={KITSUNIT.url} lang={lang}>

@@ -1,4 +1,5 @@
 ---
+import LiveSketch from '../components/LiveSketch.astro';
 import Layout from '../layouts/Layout.astro';
 import { t, url, type Lang } from '../lib/i18n';
 import { KITSUNIT, RESUMES, SITE } from '../lib/site';
@@ -7,7 +8,7 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
-const ui = t(lang).contact;
+const { contact: ui, thanks } = t(lang);
 ---
 
 <Layout lang={lang} route="contact" title={ui.title} description={ui.description}>
@@ -57,27 +58,54 @@ const ui = t(lang).contact;
           <label class="field">
             {ui.name}
             <span class="box framed">
-              <input name="name" autocomplete="name" required maxlength="100" />
+              <input
+                name="name"
+                autocomplete="name"
+                required
+                maxlength="100"
+                aria-describedby="error-name"
+              />
             </span>
+            <span class="error" id="error-name" aria-live="polite"></span>
           </label>
           <label class="field">
             {ui.email}
             <span class="box framed">
-              <input name="email" type="email" autocomplete="email" required maxlength="200" />
+              <input
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                maxlength="200"
+                aria-describedby="error-email"
+              />
             </span>
+            <span class="error" id="error-email" aria-live="polite"></span>
           </label>
         </div>
         <label class="field">
           {ui.message}
           <span class="box framed">
-            <textarea name="message" required minlength="10" maxlength="5000"></textarea>
+            <textarea
+              name="message"
+              required
+              minlength="10"
+              aria-describedby="error-message"
+            ></textarea>
           </span>
+          <span class="error" id="error-message" aria-live="polite"></span>
         </label>
         {/* Honeypot: people never see this field, bots fill it in. */}
         <div class="trap" aria-hidden="true">
           <label>
             {ui.trap}
-            <input name="website" tabindex="-1" autocomplete="off" />
+            <input
+              name="trap"
+              tabindex="-1"
+              autocomplete="off"
+              data-1p-ignore
+              data-lpignore="true"
+            />
           </label>
         </div>
         {/* Time spent on the form, in ms. Stays empty without JavaScript. */}
@@ -96,6 +124,15 @@ const ui = t(lang).contact;
         </div>
         <p class="status" role="status"></p>
       </form>
+      {/* Takes the place of the form once the message is sent. */}
+      <div class="sent framed" data-sent hidden>
+        <LiveSketch name="sent" />
+        <h2 tabindex="-1">{thanks.title}</h2>
+        <p class="lead">{thanks.text}</p>
+        <button class="link" type="button" data-again>
+          {thanks.again}
+        </button>
+      </div>
     </div>
   </section>
 </Layout>

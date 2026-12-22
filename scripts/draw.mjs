@@ -629,29 +629,37 @@ const play = (g, effect, at, draw, origin) => {
 const sketches = {
   article(g) {
     const w = { strokeWidth: 1.7 };
-    g.rect(70, 40, 190, 180, 'var(--card)', w);
-    play(g, 'write', 0, () => g.line([92, 72, 220, 72], { strokeWidth: 3.5 }));
+    g.rect(105, 40, 190, 180, 'var(--card)', w);
+    play(g, 'write', 0, () => g.line([127, 72, 240, 72], { strokeWidth: 3.5 }));
     play(g, 'write', 0.4, () =>
-      [236, 228, 238, 210, 234, 170].forEach((x, i) =>
-        g.line([92, 98 + i * 18, x, 98 + i * 18], { strokeWidth: 1.3 }, 'var(--stroke)'),
+      [271, 263, 273, 245, 269, 200].forEach((x, i) =>
+        g.line([127, 98 + i * 18, x, 98 + i * 18], { strokeWidth: 1.3 }, 'var(--stroke)'),
       ),
     );
+    // The tip rests on the paper, at the end of the last line.
     const pencil = () => {
+      const at = (points) => points.map(([x, y]) => [204 + x, 187 + y]);
       g.poly(
-        [
-          [268, 196],
-          [332, 84],
-          [348, 93],
-          [284, 206],
-          [264, 214],
-          [268, 196],
-        ],
+        at([
+          [4, -18],
+          [68, -130],
+          [84, -121],
+          [20, -8],
+          [0, 0],
+          [4, -18],
+        ]),
         'var(--star)',
         w,
       );
-      g.line([324, 98, 340, 107], w);
+      g.line(
+        at([
+          [60, -116],
+          [76, -107],
+        ]).flat(),
+        w,
+      );
     };
-    play(g, 'scribble', 0, pencil, '264 214');
+    play(g, 'scribble', 0, pencil, '204 187');
   },
   dashboard(g) {
     window_(g);
@@ -887,6 +895,132 @@ const window_ = (g) => {
   for (const x of [52, 68, 84]) g.circle(x, 42, 8, { strokeWidth: 1.3 });
 };
 
+/** Sketches of the interface: only inlined in the pages, never used as image files. */
+const scenes = {
+  // Message sent: a paper plane leaves the envelope.
+  sent(g) {
+    const w = { strokeWidth: 1.7 };
+    g.poly(
+      [
+        [62, 142],
+        [142, 92],
+        [222, 142],
+        [62, 142],
+      ],
+      'var(--hill-1)',
+      w,
+    );
+    g.rect(62, 142, 160, 90, 'var(--card)', w);
+    g.line([62, 142, 142, 196], w);
+    g.line([222, 142, 142, 196], w);
+    g.line([62, 232, 118, 181], { strokeWidth: 1.3 }, 'var(--stroke)');
+    g.line([222, 232, 166, 181], { strokeWidth: 1.3 }, 'var(--stroke)');
+    play(g, 'write', 0.3, () => {
+      // Dashes along a curve, from the envelope to the plane.
+      const P = [
+        [196, 96],
+        [206, 40],
+        [244, 150],
+        [276, 106],
+      ];
+      const point = (k) => {
+        const u = 1 - k;
+        return [0, 1].map(
+          (i) =>
+            u ** 3 * P[0][i] + 3 * u * u * k * P[1][i] + 3 * u * k * k * P[2][i] + k ** 3 * P[3][i],
+        );
+      };
+      for (let i = 0; i < 7; i++)
+        g.line([...point(i / 7), ...point((i + 0.55) / 7)], { strokeWidth: 1.6, roughness: 0.4 });
+    });
+    const plane = () => {
+      const nose = [356, 40];
+      const thin = { strokeWidth: 1.6, roughness: 0.7 };
+      g.poly(
+        [
+          [292, 98],
+          [298, 132],
+          [312, 110],
+          [292, 98],
+        ],
+        'var(--hill-2)',
+        thin,
+      );
+      g.poly([nose, [292, 98], [334, 122], nose], 'var(--star)', thin);
+      g.poly([nose, [250, 78], [292, 98], nose], 'var(--sail)', thin);
+    };
+    play(g, 'fly', 0, plane, '300 90');
+  },
+  // Empty search: a magnifying glass over an empty box.
+  nothing(g) {
+    const w = { strokeWidth: 1.7 };
+    g.poly(
+      [
+        [126, 158],
+        [154, 134],
+        [246, 134],
+        [274, 158],
+        [126, 158],
+      ],
+      'var(--hill-3)',
+      w,
+    );
+    g.poly(
+      [
+        [126, 158],
+        [154, 134],
+        [116, 116],
+        [84, 140],
+        [126, 158],
+      ],
+      'var(--hill-1)',
+      w,
+    );
+    g.poly(
+      [
+        [274, 158],
+        [246, 134],
+        [284, 116],
+        [316, 140],
+        [274, 158],
+      ],
+      'var(--hill-1)',
+      w,
+    );
+    g.poly(
+      [
+        [126, 158],
+        [274, 158],
+        [266, 234],
+        [134, 234],
+        [126, 158],
+      ],
+      'var(--card)',
+      w,
+    );
+    g.line([148, 214, 176, 214], { strokeWidth: 2.4 });
+    g.line([148, 223, 166, 223], { strokeWidth: 1.3 }, 'var(--stroke)');
+    const glass = () => {
+      g.line([222, 88, 258, 120], { strokeWidth: 7, roughness: 0.5 });
+      g.circle(198, 66, 68, { strokeWidth: 2.4 }, undefined, 'var(--sail)');
+    };
+    play(
+      g,
+      'sway',
+      0,
+      () => {
+        glass();
+        g.curve('M188 58q0 -11 11 -11q11 0 11 10q0 7 -7 10q-4 2 -4 8', {
+          strokeWidth: 2.6,
+          roughness: 0.4,
+        });
+        g.circle(199, 84, 3, { strokeWidth: 2, roughness: 0.3 }, undefined, 'var(--ink-line)');
+      },
+      '240 130',
+    );
+  },
+};
+
 /* CSS outlines ----------------------------------------------------------- */
 
 const uri = (svg) =>
@@ -1002,6 +1136,15 @@ for (const [name, draw] of Object.entries(sketches)) {
   for (const theme of ['light', 'dark'])
     await writeFile(`public/assets/drawings/${name}-${theme}.svg`, `${paint(svg, theme)}\n`);
 }
+for (const [name, draw] of Object.entries(scenes)) {
+  seed = 201 + name.length;
+  const g = new Drawing();
+  draw(g);
+  await writeFile(
+    `src/drawings/${name}.svg`,
+    `${g.svg('0 0 400 260', ' width="400" height="260"')}\n`,
+  );
+}
 
 const frames = (theme) => {
   const stroke = token('stroke', theme);
@@ -1010,6 +1153,11 @@ const frames = (theme) => {
     'frame-2': frame(stroke, 107),
     'frame-3': frame(stroke, 113),
     'frame-accent': frame(token('accent', theme), 127, {
+      strokeWidth: 1.6,
+      roughness: 1.2,
+      bowing: 0.8,
+    }),
+    'frame-error': frame(token('error', theme), 127, {
       strokeWidth: 1.6,
       roughness: 1.2,
       bowing: 0.8,

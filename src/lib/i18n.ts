@@ -243,6 +243,7 @@ const fr = {
     title: 'Message envoyé',
     text: 'Merci, je vous réponds dès que possible.',
     back: "Retour à l'accueil",
+    again: 'Écrire un autre message',
   },
   notFound: {
     title: 'Page introuvable',
@@ -463,6 +464,7 @@ const en: typeof fr = {
     title: 'Message sent',
     text: 'Thank you, I will reply as soon as I can.',
     back: 'Back to the home page',
+    again: 'Write another message',
   },
   notFound: {
     title: 'Page not found',

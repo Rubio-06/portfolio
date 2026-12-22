@@ -1545,6 +1545,19 @@ mark::after {
   gap: 52px;
   margin-top: 44px;
 }
+.empty[hidden],
+.form[hidden],
+.sent[hidden] {
+  display: none;
+}
+.empty.nothing {
+  gap: 20px 40px;
+  margin-top: 8px;
+}
+.empty.nothing .sketch {
+  width: 340px;
+  background: none;
+}
 .empty .sketch {
   flex: none;
   width: 420px;
@@ -1611,6 +1624,44 @@ mark::after {
   height: 230px;
   padding: 12px 14px;
   resize: vertical;
+}
+.error {
+  display: block;
+  margin-top: 8px;
+  color: var(--error);
+  font-size: 1rem;
+}
+.error:empty {
+  display: none;
+}
+.box:has([aria-invalid])::after {
+  border-image-source: var(--frame-error);
+}
+.sent {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 40px;
+  text-align: center;
+}
+.sent .sketch {
+  width: min(400px, 100%);
+  background: none;
+}
+.sent h1,
+.contact .sent h2 {
+  margin: 0;
+  font-size: 2rem;
+}
+.sent h2:focus {
+  outline: none;
+}
+.contact .sent .lead {
+  margin: 0;
 }
 .trap {
   position: absolute;
@@ -1972,6 +2023,9 @@ mark::after {
   .post.latest .sketch,
   .empty .sketch {
     width: 100%;
+  }
+  .empty.nothing .sketch {
+    width: min(260px, 100%);
   }
   .interests {
     flex-direction: column;

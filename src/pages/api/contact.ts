@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { CONTACT_FROM, CONTACT_TO, RESEND_API_KEY } from 'astro:env/server';
 import { Resend } from 'resend';
-import { z } from 'zod';
+import { checkContact, type FieldErrors } from '../../lib/contact';
 import { url, type Lang } from '../../lib/i18n';
 import { isRateLimited } from '../../lib/rate-limit';
 
@@ -9,17 +9,12 @@ export const prerender = false;
 
 const MAX_BODY_BYTES = 50_000;
 const MIN_FILL_MS = 3_000;
-const MAX_LINKS = 3;
 
 const TEXTS = {
   fr: {
-    name: 'Indiquez votre nom (100 caractères au maximum).',
-    email: 'Indiquez une adresse e-mail valide.',
-    message: 'Écrivez un message de 10 à 5 000 caractères.',
     tooLong: 'Le message est trop long.',
     unreadable: 'Le formulaire est illisible.',
     tooFast: 'Envoi trop rapide. Attendez quelques secondes, puis réessayez.',
-    links: `Le message contient trop de liens (${MAX_LINKS} au maximum).`,
     tooMany: 'Trop de messages envoyés. Réessayez dans quelques minutes.',
     unavailable: `L'envoi ne fonctionne pas pour le moment. Écrivez-moi à ${CONTACT_TO}.`,
     back: 'Revenez à la page précédente pour réessayer.',
@@ -34,13 +29,9 @@ const TEXTS = {
     ],
   },
   en: {
-    name: 'Enter your name (100 characters at most).',
-    email: 'Enter a valid email address.',
-    message: 'Write a message of 10 to 5,000 characters.',
     tooLong: 'The message is too long.',
     unreadable: 'The form could not be read.',
     tooFast: 'Sent too quickly. Wait a few seconds, then try again.',
-    links: `The message contains too many links (${MAX_LINKS} at most).`,
     tooMany: 'Too many messages sent. Try again in a few minutes.',
     unavailable: `Sending does not work at the moment. Write to me at ${CONTACT_TO}.`,
     back: 'Go back to the previous page to try again.',
@@ -56,35 +47,23 @@ const TEXTS = {
   },
 } satisfies Record<Lang, unknown>;
 
-const ContactInput = z.object({
-  // The name ends up in a subject line: no line breaks.
-  name: z
-    .string()
-    .trim()
-    .min(1)
-    .max(100)
-    .regex(/^[^\r\n]*$/),
-  email: z.email().max(200),
-  message: z.string().trim().min(10).max(5000),
-});
-
 export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
   // Without JavaScript the browser posts the form itself and expects a page.
   const wantsJson = request.headers.get('accept')?.includes('application/json') ?? false;
   let lang: Lang = 'fr';
-  const fail = (status: number, reason: Exclude<keyof typeof TEXTS.fr, 'confirmation'>) =>
+  const refuse = (status: number, message: string, errors?: FieldErrors) =>
     wantsJson
-      ? Response.json({ ok: false, message: TEXTS[lang][reason] }, { status })
-      : new Response(`${TEXTS[lang][reason]}\n\n${TEXTS[lang].back}`, {
+      ? Response.json({ ok: false, message, errors }, { status })
+      : new Response(`${message}\n\n${TEXTS[lang].back}`, {
           status,
           headers: { 'Content-Type': 'text/plain; charset=utf-8' },
         });
-  const succeed = () => {
-    const next = url('thanks', lang);
-    return wantsJson
-      ? Response.json({ ok: true, message: TEXTS[lang].sent, next })
-      : redirect(next, 303);
-  };
+  const fail = (status: number, reason: Exclude<keyof typeof TEXTS.fr, 'confirmation'>) =>
+    refuse(status, TEXTS[lang][reason]);
+  const succeed = () =>
+    wantsJson
+      ? Response.json({ ok: true, message: TEXTS[lang].sent })
+      : redirect(url('thanks', lang), 303);
 
   if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
     return fail(413, 'tooLong');
@@ -100,7 +79,10 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
   if (form.get('lang') === 'en') lang = 'en';
 
   // Honeypot filled in: answer as if it worked, send nothing.
-  if (form.get('website')) return succeed();
+  if (form.get('trap')) {
+    console.warn('[contact] ignored: the hidden field was filled in');
+    return succeed();
+  }
 
   // Nobody writes a message in under three seconds. Said out loud, so a real person can retry.
   const elapsed = form.get('elapsed');
@@ -108,16 +90,8 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
     return fail(400, 'tooFast');
   }
 
-  const parsed = ContactInput.safeParse(Object.fromEntries(form));
-  if (!parsed.success) {
-    const field = parsed.error.issues[0]?.path[0];
-    return fail(400, field === 'name' || field === 'email' ? field : 'message');
-  }
-
-  const links = parsed.data.message.match(/https?:\/\//gi)?.length ?? 0;
-  if (links > MAX_LINKS) {
-    return fail(400, 'links');
-  }
+  const { data, errors } = checkContact(form, lang);
+  if (errors) return refuse(400, Object.values(errors).join('\n'), errors);
 
   if (isRateLimited(clientAddress)) {
     return fail(429, 'tooMany');
@@ -128,7 +102,7 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
     return fail(503, 'unavailable');
   }
 
-  const { name, email, message } = parsed.data;
+  const { name, email, message } = data;
   const resend = new Resend(RESEND_API_KEY);
 
   const notification = await resend.emails.send({
@@ -142,6 +116,9 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
     console.error('[contact] notification failed:', notification.error.message);
     return fail(502, 'unavailable');
   }
+
+  // The identifier finds the e-mail in the Resend dashboard. Nothing personal in the logs.
+  console.info('[contact] message accepted by Resend:', notification.data.id);
 
   // No visitor-supplied text here, so the form cannot be used to send content to a third party.
   const confirmation = await resend.emails.send({

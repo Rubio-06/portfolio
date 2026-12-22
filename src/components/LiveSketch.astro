@@ -2,9 +2,9 @@
 import type { Project } from '../lib/content';
 
 interface Props {
-  name: Project['data']['sketch'];
+  name: Project['data']['sketch'] | 'sent' | 'nothing';
   /** Same key on two pages: the drawing travels from one to the other. */
-  morph: string;
+  morph?: string;
 }
 const { name, morph } = Astro.props;
 

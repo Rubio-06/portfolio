@@ -17,13 +17,14 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
   let live: gsap.core.Timeline | undefined;
   let turning: gsap.core.Timeline | undefined;
 
+  /** Draws the lines of a sketch, except those its own loop makes appear (see live.ts). */
   const drawSketch = (page: HTMLElement) =>
-    gsap.from(page.querySelectorAll('.sketch path[stroke]'), {
-      drawSVG: '0%',
-      duration: 0.7,
-      stagger: { amount: 0.9 },
-      ease: 'power1.inOut',
-    });
+    gsap.from(
+      [...page.querySelectorAll('.sketch path[stroke]')].filter(
+        (path) => !path.closest('[data-play="write"], [data-play="grow"], [data-play="rise"]'),
+      ),
+      { drawSVG: '0%', duration: 0.7, stagger: { amount: 0.9 }, ease: 'power1.inOut' },
+    );
 
   /** Ends the movement at once: only the current card is left, back in its place. */
   const settle = () => {
@@ -33,7 +34,10 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
     gsap.set(pages, { clearProps: 'transform,zIndex' });
   };
 
-  /** The parts of the open sketch move in a loop, once it is drawn. */
+  /**
+   * The parts of the open sketch move in a loop. Started before the card is seen: the parts that
+   * appear are already hidden, so the finished drawing never shows ahead of its animation.
+   */
   const liven = () => {
     live?.revert();
     const sketch = pages[current]?.querySelector('.sketch');
@@ -68,11 +72,9 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
     const under = { xPercent: 0, x: 22, y: 13, rotation: 0 };
     const top = { xPercent: 0, x: 0, y: 0, rotation: 0 };
     turning = gsap.timeline({
-      onComplete: () => {
-        settle();
-        liven();
-      },
+      onComplete: settle,
     });
+    liven();
     if (direction === 1) {
       turning
         .set(from, { zIndex: 2 })
@@ -86,7 +88,8 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
         .set(to, { zIndex: -1 })
         .fromTo(to, under, { ...aside, duration: 0.42, ease: 'power2.inOut' })
         .set(to, { zIndex: 2 })
-        .to(to, { ...top, duration: 0.42, ease: 'power2.inOut' });
+        .to(to, { ...top, duration: 0.42, ease: 'power2.inOut' })
+        .add(drawSketch(to), 0.2);
     }
   };
 
@@ -111,17 +114,20 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
   if (calm) return;
   const open = pages[current];
   const arriving = document.documentElement.dataset['morphed'];
-  let drawing = open && !arriving ? drawSketch(open).pause() : undefined;
-  drawing?.eventCallback('onComplete', () => {
-    drawing = undefined;
+  const drawing = open && !arriving ? drawSketch(open).pause() : undefined;
+  let seen = false;
+  if (drawing) {
     liven();
-  });
+    live?.pause();
+  }
   ScrollTrigger.create({
     trigger: root,
     start: 'top 70%',
     once: true,
     onEnter: () => {
-      if (drawing) drawing.play();
+      seen = true;
+      drawing?.play();
+      if (live) live.play();
       else liven();
     },
   });
@@ -130,6 +136,6 @@ export const initBook = (signal: AbortSignal, calm: boolean) => {
     trigger: root,
     start: 'top bottom',
     end: 'bottom top',
-    onToggle: ({ isActive }) => live?.paused(!isActive),
+    onToggle: ({ isActive }) => live?.paused(!isActive || !seen),
   });
 };
