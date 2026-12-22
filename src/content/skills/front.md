@@ -24,4 +24,5 @@ Le web est mon domaine principal. Je développe des sites vitrines, des sites e-
 - Espace client et tableau de bord d'administration en React.
 - Bibliothèque de composants partagée : formulaires, carrousel, listes déroulantes.
 - Navigation au clavier et respect du réglage « réduire les animations ».
+- Bases de GSAP pour les animations.
 - Notions de React Native pour les applications mobiles.
