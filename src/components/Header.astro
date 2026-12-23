@@ -50,6 +50,7 @@ const NAMES = { fr: 'Français', en: 'English' };
                 lang={code}
                 hreflang={code}
                 data-lang={code}
+                data-astro-history="replace"
                 aria-current={code === lang ? 'true' : undefined}
               >
                 {NAMES[code]}

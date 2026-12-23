@@ -3,6 +3,7 @@ name: Blender
 family: games
 icon: blender
 order: 4
+site: https://www.blender.org
 preview: true
 level: basics
 context:

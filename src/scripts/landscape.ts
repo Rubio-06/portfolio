@@ -3,21 +3,23 @@ import { gsap } from 'gsap';
 /** Origins are written by scripts/draw.mjs, in the coordinates of the drawing. */
 const originOf = (element: Element) => element.getAttribute('data-origin') ?? '0 0';
 
-export const initLandscape = (signal: AbortSignal) => {
+export const initLandscape = (signal: AbortSignal, settled: boolean) => {
   const root = document.querySelector<HTMLElement>('[data-landscape]');
   if (!root) return;
   const all = gsap.utils.selector(root);
 
-  // On arrival, the ridges are drawn from left to right.
-  gsap.from(all('.ridge path[stroke]'), {
-    drawSVG: '0%',
-    duration: 3,
-    stagger: 0.12,
-    ease: 'power1.inOut',
-  });
+  if (!settled) {
+    // On arrival, the ridges are drawn from left to right.
+    gsap.from(all('.ridge path[stroke]'), {
+      drawSVG: '0%',
+      duration: 3,
+      stagger: 0.12,
+      ease: 'power1.inOut',
+    });
 
-  // Page not found: the zero, sun or moon, rises out of the lake.
-  gsap.from(all('.rise'), { y: 190, duration: 2.2, ease: 'power2.out' });
+    // Page not found: the zero, sun or moon, rises out of the lake.
+    gsap.from(all('.rise'), { y: 190, duration: 2.2, ease: 'power2.out' });
+  }
 
   // Slow loops, one timeline so that they stop together when the hero is out of sight.
   const loop = { repeat: -1, yoyo: true, ease: 'sine.inOut' } as const;
@@ -95,7 +97,7 @@ export const initLandscape = (signal: AbortSignal) => {
       trigger: root.parentElement,
       start: 'top top',
       end: 'bottom top',
-      scrub: 0.6,
+      scrub: settled ? true : 0.6,
       onToggle: ({ isActive }) => {
         if (isActive) life.play();
         else life.pause();

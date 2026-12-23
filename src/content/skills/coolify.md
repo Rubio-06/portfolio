@@ -3,6 +3,7 @@ name: Coolify
 family: hosting
 icon: coolify
 order: 2
+site: https://coolify.io
 level: regular
 context:
   fr: 'Pour mettre des applications en ligne et les tenir à jour.'

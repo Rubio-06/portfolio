@@ -11,7 +11,8 @@ import { initSkills } from './skills';
 gsap.registerPlugin(DrawSVGPlugin, ScrollTrigger);
 gsap.defaults({ ease: 'power2.out' });
 
-export const initMotion = (signal: AbortSignal) => {
+/** "settled": only the language has changed, the entrances are not played again. */
+export const initMotion = (signal: AbortSignal, settled: boolean) => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Everything created inside the context is reverted at once when the page is left.
   const context = gsap.context(() => {
@@ -19,9 +20,9 @@ export const initMotion = (signal: AbortSignal) => {
     initBook(signal, calm);
     initMarquee(signal);
     if (!calm) {
-      initLandscape(signal);
+      initLandscape(signal, settled);
       initLive(signal);
-      initCareer();
+      if (!settled) initCareer();
     }
   });
   signal.addEventListener('abort', () => context.revert());

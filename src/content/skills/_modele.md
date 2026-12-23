@@ -3,6 +3,8 @@ name: Nom affiché
 family: languages # languages, interfaces, server, hosting, tools, editors, games ou electronics
 icon: typescript # nom du fichier dans public/assets/icons, sans .svg
 order: 1
+site: https://www.typescriptlang.org # site officiel
+reference: false # true si la techno n'a pas de site officiel : le lien s'appelle alors « Documentation »
 level: basics # notions, basics, regular ou confident (facultatif)
 since: # facultatif
   fr: Depuis 2024

@@ -121,6 +121,8 @@ const fr = {
     confident: 'Avancé',
   },
   skill: {
+    site: 'Site officiel',
+    docs: 'Documentation',
     unfold: 'Afficher ou masquer :',
     level: 'Niveau',
     since: 'Depuis',
@@ -351,6 +353,8 @@ const en: typeof fr = {
     confident: 'Advanced',
   },
   skill: {
+    site: 'Official website',
+    docs: 'Documentation',
     unfold: 'Show or hide:',
     level: 'Level',
     since: 'Since',

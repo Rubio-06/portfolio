@@ -3,6 +3,7 @@ name: React
 family: interfaces
 icon: react
 order: 1
+site: https://react.dev
 level: confident
 context:
   fr: "En alternance à l'ISITECH, sur la refonte d'un site. Et pour KitsunIT, dans l'administration et l'espace client."

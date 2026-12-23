@@ -2,6 +2,7 @@
 import { LEVELS } from '../content.config';
 import { getSkills, hasPage, skillName, slug, type Project } from '../lib/content';
 import { t, url, type Lang } from '../lib/i18n';
+import External from './External.astro';
 import Icon from './Icon.astro';
 import Sketch from './Sketch.astro';
 import Tile from './Tile.astro';
@@ -43,6 +44,10 @@ const skills = shown.map((skill) => ({
               <div>
                 <h2>{skill.name}</h2>
                 <p class="muted">{ui.families[skill.family].name}</p>
+                <External class="link official" href={skill.site} lang={lang}>
+                  {skill.reference ? ui.skill.docs : ui.skill.site}
+                  <span class="sr">{skill.name}</span>
+                </External>
               </div>
             </div>
             <div class="sheet-body">

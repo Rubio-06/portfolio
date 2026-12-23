@@ -3,6 +3,7 @@ name: Roblox Studio
 family: games
 icon: robloxstudio
 order: 3
+site: https://create.roblox.com
 preview: true
 level: basics
 context:

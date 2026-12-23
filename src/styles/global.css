@@ -998,6 +998,10 @@ body:has(.lost) .to-top {
 .level {
   width: 100%;
 }
+.official {
+  display: inline-block;
+  margin-top: 6px;
+}
 .level .gauge {
   overflow: hidden;
   height: 16px;

@@ -41,6 +41,9 @@ const skills = defineCollection({
     family: z.enum(FAMILIES),
     icon: z.string(),
     order: z.number(),
+    site: z.url(),
+    /** A standard without a website of its own: the link leads to its documentation. */
+    reference: z.boolean().default(false),
     level: z.enum(LEVELS).optional(),
     since: text.optional(),
     context: text.optional(),
