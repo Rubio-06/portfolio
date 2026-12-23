@@ -108,6 +108,10 @@ const fr = {
       name: 'Éditeurs de code',
       text: 'Un éditeur principal, et un outil adapté selon le projet.',
     },
+    ai: {
+      name: 'Intelligence artificielle',
+      text: 'Des assistants pour coder, chercher et automatiser.',
+    },
     games: { name: 'Jeu vidéo et 3D', text: 'Des mécaniques de jeu, des scènes et des modèles.' },
     electronics: {
       name: 'Électronique',
@@ -343,6 +347,7 @@ const en: typeof fr = {
       name: 'Code editors',
       text: 'One main editor, and the right tool for each project.',
     },
+    ai: { name: 'Artificial intelligence', text: 'Assistants to code, research and automate.' },
     games: { name: 'Video games and 3D', text: 'Game mechanics, scenes and models.' },
     electronics: { name: 'Electronics', text: 'Circuits, sensors and embedded code.' },
   },

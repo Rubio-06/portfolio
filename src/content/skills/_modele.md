@@ -1,6 +1,6 @@
 ---
 name: Nom affiché
-family: languages # languages, interfaces, server, hosting, tools, editors, games ou electronics
+family: languages # languages, interfaces, server, hosting, tools, editors, ai, games ou electronics
 icon: typescript # nom du fichier dans public/assets/icons, sans .svg
 order: 1
 site: https://www.typescriptlang.org # site officiel

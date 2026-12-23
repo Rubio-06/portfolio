@@ -17,6 +17,7 @@ export const FAMILIES = [
   'hosting',
   'tools',
   'editors',
+  'ai',
   'games',
   'electronics',
 ] as const;
