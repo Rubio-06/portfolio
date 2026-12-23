@@ -843,13 +843,26 @@ body:has(.lost) .to-top {
   gap: 44px;
   padding: 4px 44px 4px 0;
 }
-.marquee li {
+.experiment {
   display: flex;
   align-items: center;
   gap: 14px;
   font-size: 1.25rem;
   font-weight: 500;
   white-space: nowrap;
+}
+.experiment:hover,
+.experiment:focus-visible {
+  color: var(--accent);
+}
+.experiment:hover .tile::after,
+.experiment:focus-visible .tile::after {
+  background: var(--accent);
+  mask-image: var(--mask-tile-on) !important;
+}
+/* With the keyboard, the strip goes back to its start and waits. */
+.marquee .track:has(:focus-visible) {
+  animation: none;
 }
 .marquee .tile {
   width: 50px;
@@ -2260,7 +2273,7 @@ mark::after {
     padding-inline: 32px;
   }
   .marquee ul[aria-hidden],
-  .marquee button {
+  .marquee [data-toggle] {
     display: none;
   }
   ::view-transition-group(*),

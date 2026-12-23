@@ -83,8 +83,8 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
   };
 
   /** The icon grows from the tile that was clicked, and the window draws itself around it. */
-  const open = (index: number) => {
-    const source = buttons[index]?.querySelector('.tile')?.getBoundingClientRect();
+  const open = (index: number, from = buttons[index]) => {
+    const source = from?.querySelector('.tile')?.getBoundingClientRect();
     const panel = select(index);
     dialog.showModal();
     const tile = panel?.querySelector<HTMLElement>('.tile');
@@ -141,6 +141,13 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
   buttons.forEach((button, index) => {
     button.addEventListener('click', () => open(index), { signal });
   });
+  // Links to a sheet from elsewhere in the page, like the moving strip.
+  for (const link of document.querySelectorAll<HTMLElement>('[data-open-skill]')) {
+    const index = buttons.findIndex(
+      ({ dataset }) => dataset['skill'] === link.dataset['openSkill'],
+    );
+    if (index >= 0) link.addEventListener('click', () => open(index, link), { signal });
+  }
   dialog.querySelector('[data-close]')?.addEventListener('click', close, { signal });
   dialog
     .querySelector('[data-previous]')

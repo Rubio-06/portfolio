@@ -57,8 +57,7 @@ const fr = {
   },
   home: {
     title: 'Bonjour, je suis Rubio, développeur web junior.',
-    /** Set to the first sentence only once a job is found. */
-    text: 'Je conçois et développe des sites et des applications web, de la maquette à la mise en ligne. Je cherche un poste entre Lyon et Annecy, disponible immédiatement.',
+    text: 'Je conçois et développe des sites et des applications web, de la maquette à la mise en ligne, entre Lyon et Annecy.',
     contact: 'Me contacter',
     resume: 'Télécharger mon CV',
     skills: 'Compétences',
@@ -300,7 +299,7 @@ const en: typeof fr = {
   },
   home: {
     title: "Hello, I'm Rubio, a junior web developer.",
-    text: 'I design and build websites and web applications, from the mockup to going live. I am looking for a job between Lyon and Annecy, available immediately.',
+    text: 'I design and build websites and web applications, from the mockup to going live, between Lyon and Annecy.',
     contact: 'Contact me',
     resume: 'Download my resume',
     skills: 'Skills',

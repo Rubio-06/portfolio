@@ -19,13 +19,16 @@ const projects = await getProjects(lang);
 const career = await getCareer();
 
 const EXPERIMENTS = {
-  chat: 'websocket',
-  unreal: 'unreal',
-  roblox: 'robloxstudio',
-  blender: 'blender',
-  esp32: 'espressif',
+  chat: { icon: 'websocket', skill: 'websocket' },
+  unreal: { icon: 'unreal', skill: 'unreal' },
+  roblox: { icon: 'robloxstudio', skill: 'roblox-studio' },
+  blender: { icon: 'blender', skill: 'blender' },
+  esp32: { icon: 'espressif', skill: 'esp32' },
 } as const;
-const experiments = Object.entries(EXPERIMENTS) as [keyof typeof EXPERIMENTS, string][];
+const experiments = Object.entries(EXPERIMENTS) as [
+  keyof typeof EXPERIMENTS,
+  { icon: string; skill: string },
+][];
 const INTERESTS = ['games', 'modelling', 'drawing', 'music', 'electronics', 'content'] as const;
 
 const root = new URL('/', Astro.site).href;
@@ -122,17 +125,31 @@ const jsonLd = {
   <section class="marquee">
     <div class="wide split">
       <h2>{ui.home.playground}</h2>
-      <button class="link" type="button" data-pause={ui.home.pause} data-play={ui.home.play}>
+      <button
+        class="link"
+        type="button"
+        data-toggle
+        data-pause={ui.home.pause}
+        data-play={ui.home.play}
+      >
         {ui.home.pause}
       </button>
     </div>
     <div class="track">
       {[0, 1, 2, 3].map((copy) => (
         <ul aria-hidden={copy ? 'true' : undefined}>
-          {experiments.map(([id, icon]) => (
+          {experiments.map(([id, { icon, skill }]) => (
             <li>
-              <Tile icon={icon} size={28} />
-              {ui.experiments[id]}
+              <button
+                class="experiment"
+                type="button"
+                aria-haspopup="dialog"
+                tabindex={copy ? -1 : undefined}
+                data-open-skill={skill}
+              >
+                <Tile icon={icon} size={28} />
+                {ui.experiments[id]}
+              </button>
             </li>
           ))}
         </ul>
