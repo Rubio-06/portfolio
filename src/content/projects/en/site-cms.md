@@ -2,7 +2,7 @@
 title: Website with a CMS
 description: 'A dashboard to edit the content, with a demo account.'
 sketch: cms
-skills: [astro, tina]
+skills: [astro, typescript, tina]
 setting: personal
 access: public
 status: soon

@@ -2,7 +2,7 @@
 title: Site vitrine
 description: "Une présentation d'entreprise claire, rapide et bien référencée."
 sketch: showcase
-skills: [astro, tailwind]
+skills: [astro, typescript, tailwind]
 setting: personal
 access: public
 status: soon

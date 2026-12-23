@@ -4,8 +4,8 @@ family: languages
 icon: typescript
 order: 1
 site: https://www.typescriptlang.org
-level: confident
+level: regular
 context:
-  fr: "Pendant mon alternance à l'ISITECH, sur la refonte d'un site. Et pour KitsunIT."
-  en: 'During my apprenticeship at ISITECH, on a website redesign. And for KitsunIT.'
+  fr: "Appris en cours et pendant mon alternance à l'ISITECH. Je l'utilise dans tous mes projets web actuels."
+  en: 'Learned in class and during my apprenticeship at ISITECH. I use it in all my current web projects.'
 ---
