@@ -3,6 +3,7 @@ title: KitsunIT
 description: 'My development micro-business: the public website, the client area, the admin area and the API.'
 sketch: dashboard
 skills: [astro, react, typescript, postgresql, tailwind, turborepo]
+partial: true
 setting: business
 access: private
 status: progress

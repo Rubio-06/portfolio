@@ -46,6 +46,7 @@ const fr = {
     text: 'Développeur web junior, entre Lyon et Annecy.',
     business: "Ma micro-entreprise, pour vos projets de site et d'application.",
     businessLink: 'Découvrir KitsunIT',
+    version: 'Version du site',
     site: 'Le site',
     resumes: 'Mes CV',
     find: 'Me trouver',
@@ -100,7 +101,7 @@ const fr = {
     server: { name: 'Serveur et données', text: 'Des API fiables et des bases bien modélisées.' },
     hosting: {
       name: 'Mise en ligne et systèmes',
-      text: 'Du dépôt au serveur, avec un VPS que je gère moi-même.',
+      text: 'Du dépôt à la mise en ligne, sur un hébergement que je gère moi-même.',
     },
     tools: { name: 'Outils', text: "Pour coder proprement, tester et m'organiser." },
     editors: {
@@ -153,6 +154,10 @@ const fr = {
     show: 'Afficher le projet',
     back: 'Tous les projets',
     used: 'Compétences utilisées',
+    security:
+      "Pour des raisons de sécurité, certains projets n'affichent pas toutes les technologies ni tous les outils utilisés, notamment pour l'hébergement.",
+    partial:
+      'Liste partielle : certains outils ne sont pas affichés, pour des raisons de sécurité.',
     clients: 'Les projets réalisés pour des clients sont présentés sur',
     count: ['projet', 'projets'],
     none: 'Aucun projet ne correspond à ces filtres.',
@@ -278,6 +283,7 @@ const en: typeof fr = {
     text: 'Junior web developer, between Lyon and Annecy.',
     business: 'My micro-business, for your website and application projects.',
     businessLink: 'Discover KitsunIT',
+    version: 'Website version',
     site: 'The website',
     resumes: 'My resumes',
     find: 'Find me',
@@ -328,7 +334,7 @@ const en: typeof fr = {
     server: { name: 'Server and data', text: 'Reliable APIs and well-designed databases.' },
     hosting: {
       name: 'Hosting and systems',
-      text: 'From the repository to the server, with a VPS I manage myself.',
+      text: 'From the repository to the website, on hosting I manage myself.',
     },
     tools: { name: 'Tools', text: 'To write clean code, test and stay organised.' },
     editors: {
@@ -378,6 +384,9 @@ const en: typeof fr = {
     show: 'Show the project',
     back: 'All projects',
     used: 'Skills used',
+    security:
+      'For security reasons, some projects do not show all the technologies and tools they use, in particular for hosting.',
+    partial: 'Partial list: some tools are not shown, for security reasons.',
     clients: 'Projects made for clients are presented on',
     count: ['project', 'projects'],
     none: 'No project matches these filters.',

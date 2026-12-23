@@ -40,3 +40,19 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 }
+
+/* Brown paper of the drawings in the dark theme. The other colours are those of the light theme. */
+:root[data-theme='dark'] :is(.sketch, .thumb span:first-child) {
+  color-scheme: light;
+  --soft: #c4a583;
+  --card: #e8d6be;
+  --sail: #f5e9d9;
+  --tint: #d3b797;
+  --star: #df8f42;
+  --hill-1: #cbab8a;
+  --hill-2: #b08a66;
+  --hill-3: #94704f;
+  --lake: #dac3a6;
+  --stroke: #775a44;
+  --ink-line: #3d291c;
+}

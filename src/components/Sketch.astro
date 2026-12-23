@@ -9,11 +9,14 @@ interface Props {
 const { name, loading = 'lazy' } = Astro.props;
 ---
 
-<img
-  src={asset(`drawings/${name}-light.svg`)}
-  alt=""
-  width="400"
-  height="260"
-  loading={loading}
-  decoding="async"
-/>
+{(['light', 'dark'] as const).map((theme) => (
+  <img
+    class={`for-${theme}`}
+    src={asset(`drawings/${name}-${theme}.svg`)}
+    alt=""
+    width="400"
+    height="260"
+    loading={loading}
+    decoding="async"
+  />
+))}

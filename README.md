@@ -39,7 +39,7 @@ Pour un projet, un article ou une compétence, copier `_modele.md` sous un autre
 - `dev` : travail en cours.
 - `main` : version en ligne. On y fusionne `dev` pour publier.
 
-Voir [docs/deploiement.md](docs/deploiement.md) pour Coolify, Resend et le DNS.
+Le détail de l'hébergement n'est volontairement pas décrit dans ce dépôt public. La version affichée en bas du site est celle de `package.json`.
 
 ## Droits
 

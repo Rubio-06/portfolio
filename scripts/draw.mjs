@@ -1,6 +1,6 @@
 // Generates every hand-drawn asset of the site. Run "pnpm draw" after a change, then commit the result.
 // - src/drawings/*.svg: inlined in the pages, coloured by the CSS variables of the theme.
-// - public/assets/drawings/*.svg: same sketches as image files, with the light colours.
+// - public/assets/drawings/*.svg: same sketches as image files, one per theme.
 // - public/assets/mail/*.png: pictures of the e-mails, which cannot show SVG.
 // - src/styles/sketch.css: outlines of boxes, buttons and tiles, as CSS variables.
 import { Buffer } from 'node:buffer';
@@ -1247,6 +1247,10 @@ const token = (name, theme) => {
   if (!match) throw new Error(`Unknown colour token: ${name}`);
   return match[theme === 'light' ? 1 : 2];
 };
+/** Brown paper of the dark theme: a few colours replace those of the light theme. */
+const paper = css.slice(css.indexOf('/* Brown paper'));
+const paperToken = (name) =>
+  paper.match(new RegExp(`--${name}: (#[0-9a-f]+);`, 'i'))?.[1] ?? token(name, 'light');
 const paint = (svg, theme) => svg.replace(/var\(--([\w-]+)\)/g, (_, name) => token(name, theme));
 
 await mkdir('src/drawings', { recursive: true });
@@ -1259,8 +1263,12 @@ for (const [name, draw] of Object.entries(sketches)) {
   draw(g);
   const svg = g.svg('0 0 400 260', ' width="400" height="260"');
   await writeFile(`src/drawings/${name}.svg`, `${svg}\n`);
-  // Light in both themes: the drawings are on paper.
-  await writeFile(`public/assets/drawings/${name}-light.svg`, `${paint(svg, 'light')}\n`);
+  const files = {
+    light: paint(svg, 'light'),
+    dark: svg.replace(/var\(--([\w-]+)\)/g, (_, colour) => paperToken(colour)),
+  };
+  for (const [theme, file] of Object.entries(files))
+    await writeFile(`public/assets/drawings/${name}-${theme}.svg`, `${file}\n`);
 }
 for (const [name, draw] of Object.entries(scenes)) {
   seed = 201 + name.length;

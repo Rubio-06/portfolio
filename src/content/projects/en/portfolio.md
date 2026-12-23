@@ -2,7 +2,8 @@
 title: Portfolio
 description: 'This website: a hand-drawn world, animations, two languages, all hosted on my own server.'
 sketch: portfolio
-skills: [astro, typescript, gsap, coolify, docker]
+skills: [astro, typescript, gsap]
+partial: true
 setting: personal
 access: public
 status: online
@@ -24,6 +25,6 @@ Present my background, my skills and my projects in one place, with a style of m
 - A French version and an English version.
 - A contact form protected against bots, with **no puzzle to solve**.
 
-## How it is hosted
+## How it goes online
 
-The website runs on my VPS with **Coolify and Docker**. A development version lets me test before going live, and a small separate server delivers the icons and drawings.
+A development version lets me test before publishing. The details of the hosting are not described here, **for security reasons**.

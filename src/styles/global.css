@@ -745,12 +745,8 @@ body:has(.lost) .to-top {
   border-radius: 6px;
   background: var(--soft);
 }
-/*
- * In the dark theme, the drawings stay on light paper with their own colours: "light-dark()"
- * takes its light value in them.
- */
+/* In the dark theme, the drawings are on brown paper: see tokens.css. */
 :root[data-theme='dark'] :is(.sketch, .thumb span:first-child) {
-  color-scheme: light;
   background: var(--soft);
 }
 .sketch img,
@@ -835,6 +831,12 @@ body:has(.lost) .to-top {
 }
 .marquee.paused .track {
   animation-play-state: paused;
+}
+/* Stops by itself under the mouse, to have time to read. */
+@media (hover: hover) {
+  .marquee:hover .track {
+    animation-play-state: paused;
+  }
 }
 .marquee ul {
   display: flex;
@@ -1426,6 +1428,12 @@ mark::after {
   flex: none;
   width: 290px;
 }
+.partial {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
 .used {
   display: flex;
   flex-direction: column;
@@ -1841,6 +1849,10 @@ mark::after {
   padding-top: 22px;
   border-top: 1px solid var(--foot-line);
   font-size: 1rem;
+}
+.version {
+  margin-left: 12px;
+  color: var(--foot-muted);
 }
 .legal ul {
   display: flex;

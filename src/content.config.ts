@@ -64,6 +64,8 @@ const projects = defineCollection({
     year: z.number().optional(),
     site: z.url().optional(),
     repo: z.url().optional(),
+    /** Some tools are left out for security reasons: the page of the project says so. */
+    partial: z.boolean().default(false),
     /** Pinned at the top of the projects, with these few words on the label. */
     pinned: z.string().optional(),
     /** Real picture shown on the page of the project, a file of public/assets/pictures. */

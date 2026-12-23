@@ -26,7 +26,7 @@ export default defineConfig({
   ],
   server: { port: 4321 },
   security: {
-    // Needed behind the Coolify proxy: TLS ends there, so the real host comes from X-Forwarded-*.
+    // Needed behind the proxy of the server: TLS ends there, so the real host comes from X-Forwarded-*.
     allowedDomains: [
       { hostname: 'rubio-abela.fr', protocol: 'https' },
       { hostname: '**.rubio-abela.fr', protocol: 'https' },

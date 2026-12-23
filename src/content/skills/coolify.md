@@ -5,6 +5,6 @@ icon: coolify
 order: 2
 level: regular
 context:
-  fr: 'Pour héberger mes projets sur un VPS que je gère moi-même : mises en ligne, noms de domaine et HTTPS.'
-  en: 'To host my projects on a VPS I manage myself: deployments, domain names and HTTPS.'
+  fr: 'Pour mettre des applications en ligne et les tenir à jour.'
+  en: 'To put applications online and keep them up to date.'
 ---
