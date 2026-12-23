@@ -1,4 +1,5 @@
 ---
+import External from '../components/External.astro';
 import Icon from '../components/Icon.astro';
 import ProjectBook from '../components/ProjectBook.astro';
 import SkillDialog from '../components/SkillDialog.astro';
@@ -101,9 +102,9 @@ const jsonLd = {
             <h3>{data.title[lang]}</h3>
             <p>{data.text[lang]}</p>
             {data.diploma && <p class="diploma">{ui.home.diploma}</p>}
-            <a class="link" href={data.link.url}>
+            <External class="link" href={data.link.url} lang={lang}>
               {data.link[lang]}
-            </a>
+            </External>
           </li>
         ))}
       </ol>
