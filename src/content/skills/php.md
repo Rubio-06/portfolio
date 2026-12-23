@@ -6,6 +6,6 @@ order: 6
 site: https://www.php.net
 level: basics
 context:
-  fr: 'Pendant mon alternance, pour écrire des plugins WordPress à la main, sans librairie.'
-  en: 'During my apprenticeship, to write WordPress plugins by hand, without any library.'
+  fr: 'Pendant mon alternance, pour créer des plugins WordPress. Et sans framework, pour des sites web avec des requêtes SQL.'
+  en: 'During my apprenticeship, to create WordPress plugins. And without a framework, for websites with SQL queries.'
 ---
