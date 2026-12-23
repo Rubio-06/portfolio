@@ -1,6 +1,6 @@
 // Generates every hand-drawn asset of the site. Run "pnpm draw" after a change, then commit the result.
 // - src/drawings/*.svg: inlined in the pages, coloured by the CSS variables of the theme.
-// - public/assets/drawings/*.svg: same sketches as image files, one per theme.
+// - public/assets/drawings/*.svg: same sketches as image files, with the light colours.
 // - public/assets/mail/*.png: pictures of the e-mails, which cannot show SVG.
 // - src/styles/sketch.css: outlines of boxes, buttons and tiles, as CSS variables.
 import { Buffer } from 'node:buffer';
@@ -1259,8 +1259,8 @@ for (const [name, draw] of Object.entries(sketches)) {
   draw(g);
   const svg = g.svg('0 0 400 260', ' width="400" height="260"');
   await writeFile(`src/drawings/${name}.svg`, `${svg}\n`);
-  for (const theme of ['light', 'dark'])
-    await writeFile(`public/assets/drawings/${name}-${theme}.svg`, `${paint(svg, theme)}\n`);
+  // Light in both themes: the drawings are on paper.
+  await writeFile(`public/assets/drawings/${name}-light.svg`, `${paint(svg, 'light')}\n`);
 }
 for (const [name, draw] of Object.entries(scenes)) {
   seed = 201 + name.length;

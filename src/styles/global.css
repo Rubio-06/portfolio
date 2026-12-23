@@ -745,6 +745,14 @@ body:has(.lost) .to-top {
   border-radius: 6px;
   background: var(--soft);
 }
+/*
+ * In the dark theme, the drawings stay on light paper with their own colours: "light-dark()"
+ * takes its light value in them.
+ */
+:root[data-theme='dark'] :is(.sketch, .thumb span:first-child) {
+  color-scheme: light;
+  background: var(--soft);
+}
 .sketch img,
 .sketch svg {
   width: 100%;
