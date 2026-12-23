@@ -1,6 +1,14 @@
 ---
 import { LEVELS } from '../content.config';
-import { getSkills, hasPage, linkSkills, skillName, slug, type Project } from '../lib/content';
+import {
+  getSkills,
+  hasPage,
+  linkSkills,
+  skillName,
+  slug,
+  type Project,
+  type Skill,
+} from '../lib/content';
 import { t, url, type Lang } from '../lib/i18n';
 import External from './External.astro';
 import Icon from './Icon.astro';
@@ -17,18 +25,31 @@ const { projects, lang, current } = Astro.props;
 const ui = t(lang);
 const others = projects.filter(({ id }) => id !== current?.id);
 const listed = current ? [...others, current] : projects;
-const shown = (await getSkills()).filter(({ id }) => !current || current.data.skills.includes(id));
-const skills = shown.map((skill) => ({
+const all = await getSkills();
+const cited = (skill: Skill) =>
+  skill.data.context &&
+  linkSkills(
+    skill.data.context[lang],
+    all.filter(({ id }) => id !== skill.id),
+    lang,
+  );
+const shown = all.filter(({ id }) => !current || current.data.skills.includes(id));
+// Skills only named in a sentence: they have a sheet too, but stay out of the list of the project.
+const extras: Skill[] = [];
+for (const skill of shown) collect(skill);
+function collect(skill: Skill) {
+  for (const part of cited(skill) ?? []) {
+    const other = all.find(({ id }) => id === part.skill);
+    if (!other || shown.includes(other) || extras.includes(other)) continue;
+    extras.push(other);
+    collect(other);
+  }
+}
+const skills = [...shown, ...extras].map((skill) => ({
   id: skill.id,
   ...skill.data,
   name: skillName(skill, lang),
-  sentence:
-    skill.data.context &&
-    linkSkills(
-      skill.data.context[lang],
-      shown.filter(({ id }) => id !== skill.id),
-      lang,
-    ),
+  sentence: cited(skill),
   projects: listed.filter(({ data }) => data.skills.includes(skill.id)),
 }));
 ---
@@ -40,6 +61,14 @@ const skills = shown.map((skill) => ({
   <button class="round close" type="button" aria-label={ui.skill.close} data-close>
     <Icon name="close" />
   </button>
+  <div hidden>
+    {extras.map((skill) => (
+      <button class="skill" type="button" data-extra data-skill={skill.id}>
+        <Tile icon={skill.data.icon} />
+        <span>{skillName(skill, lang)}</span>
+      </button>
+    ))}
+  </div>
   <div class="scroll">
     <div class="stack" aria-live="polite">
       {skills.map((skill) => {

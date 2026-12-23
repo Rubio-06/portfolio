@@ -10,7 +10,9 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
   initFamilies(root, signal, calm);
 
   const buttons = [...root.querySelectorAll<HTMLElement>('[data-skill]')];
-  const panels = buttons.map((button) =>
+  // Skills named in a sentence without being part of the list: reached by a link, never by the arrows.
+  const entries = [...buttons, ...dialog.querySelectorAll<HTMLElement>('[data-extra]')];
+  const panels = entries.map((button) =>
     dialog.querySelector<HTMLElement>(`[data-panel="${button.dataset['skill']}"]`),
   );
   const strip = dialog.querySelector<HTMLElement>('.strip');
@@ -19,6 +21,12 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
   const bar = dialog.querySelector<HTMLElement>('.bar');
   if (bar) bar.hidden = buttons.length < 2;
   let current = 0;
+  let origin = 0;
+  /** The skill beside the current one. From an extra sheet, "previous" goes back to where it was opened. */
+  const near = (offset: number) => {
+    if (current < buttons.length) return at(current + offset);
+    return offset === 0 ? current : at(origin + offset + (offset < 0 ? 1 : 0));
+  };
   let motion: gsap.core.Timeline | undefined;
 
   const fillStrip = () => {
@@ -30,12 +38,13 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
     strip?.replaceChildren(
       ...around.map((offset) => {
         const item = document.createElement('li');
-        const copy = buttons[at(current + offset)]?.cloneNode(true) as HTMLElement;
+        const index = near(offset);
+        const copy = entries[index]?.cloneNode(true) as HTMLElement;
         copy.querySelector('small')?.remove();
         copy.removeAttribute('aria-haspopup');
         copy.querySelector('img')?.setAttribute('loading', 'eager');
         if (offset === 0) copy.setAttribute('aria-current', 'true');
-        else copy.addEventListener('click', () => turn(current + offset, offset > 0 ? 1 : -1));
+        else copy.addEventListener('click', () => turn(index, offset > 0 ? 1 : -1));
         item.append(copy);
         return item;
       }),
@@ -43,7 +52,8 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
   };
 
   const select = (index: number) => {
-    current = at(index);
+    if (index < buttons.length) origin = index;
+    current = index;
     panels.forEach((panel, position) => {
       if (panel) panel.hidden = position !== current;
     });
@@ -81,6 +91,8 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
       .fromTo(to, { xPercent: 104 * direction }, { xPercent: 0 }, 0)
       .add(fillLevel(to), 0.25);
   };
+
+  const step = (direction: 1 | -1) => turn(near(direction), direction);
 
   /** The icon grows from the tile that was clicked, and the window draws itself around it. */
   const open = (index: number, from = buttons[index]) => {
@@ -150,7 +162,7 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
   }
   // A skill named in the sentence of another one.
   for (const link of dialog.querySelectorAll<HTMLElement>('[data-go]')) {
-    const index = buttons.findIndex(({ dataset }) => dataset['skill'] === link.dataset['go']);
+    const index = entries.findIndex(({ dataset }) => dataset['skill'] === link.dataset['go']);
     link.addEventListener(
       'click',
       () => {
@@ -161,12 +173,8 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
     );
   }
   dialog.querySelector('[data-close]')?.addEventListener('click', close, { signal });
-  dialog
-    .querySelector('[data-previous]')
-    ?.addEventListener('click', () => turn(current - 1, -1), { signal });
-  dialog
-    .querySelector('[data-next]')
-    ?.addEventListener('click', () => turn(current + 1, 1), { signal });
+  dialog.querySelector('[data-previous]')?.addEventListener('click', () => step(-1), { signal });
+  dialog.querySelector('[data-next]')?.addEventListener('click', () => step(1), { signal });
   dialog.addEventListener(
     'cancel',
     (event) => {
@@ -198,7 +206,7 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
     dialog,
     (direction, event) => {
       if (mustScroll(event)) return false;
-      turn(current + direction, direction);
+      step(direction);
       return true;
     },
     signal,
@@ -214,12 +222,12 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
   dialog.addEventListener(
     'keydown',
     ({ key }) => {
-      if (key === 'ArrowRight') turn(current + 1, 1);
-      if (key === 'ArrowLeft') turn(current - 1, -1);
+      if (key === 'ArrowRight') step(1);
+      if (key === 'ArrowLeft') step(-1);
     },
     { signal },
   );
-  onSwipe(dialog, (direction) => turn(current + direction, direction), signal);
+  onSwipe(dialog, (direction) => step(direction), signal);
 };
 
 const initFamilies = (root: HTMLElement, signal: AbortSignal, calm: boolean) => {
