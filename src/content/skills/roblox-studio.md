@@ -4,9 +4,9 @@ family: games
 icon: robloxstudio
 order: 3
 site: https://create.roblox.com
+level: regular
 preview: true
-level: basics
 context:
-  fr: 'Pour tester des mécaniques de jeu.'
-  en: 'To try out game mechanics.'
+  fr: 'Pour tester des mécaniques de jeu, avec Luau, le langage de Roblox.'
+  en: 'To test game mechanics, with Luau, the language of Roblox.'
 ---

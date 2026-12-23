@@ -6,6 +6,6 @@ order: 2
 site: https://www.jetbrains.com/datagrip/
 level: basics
 context:
-  fr: 'Pour travailler sur les bases de données.'
-  en: 'To work on databases.'
+  fr: 'Pour consulter mes bases de données.'
+  en: 'To look into my databases.'
 ---
