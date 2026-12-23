@@ -7,6 +7,6 @@ site: https://developer.mozilla.org/docs/Web/API/WebSockets_API
 reference: true
 level: basics
 context:
-  fr: 'Pour un chat en temps réel, un de mes essais entre deux projets.'
-  en: 'For a real-time chat, one of my experiments between two projects.'
+  fr: "Pour des chats en direct et des chatbots, sur Twitch ou pour de l'aide en ligne."
+  en: 'For live chats and chatbots, on Twitch or for online support.'
 ---

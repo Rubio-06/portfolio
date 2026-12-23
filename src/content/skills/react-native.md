@@ -6,6 +6,6 @@ order: 12
 site: https://reactnative.dev
 level: basics
 context:
-  fr: 'En cours, pour découvrir le développement mobile.'
-  en: 'In class, as an introduction to mobile development.'
+  fr: 'En cours, avec quelques applications de test.'
+  en: 'In class, with a few test applications.'
 ---

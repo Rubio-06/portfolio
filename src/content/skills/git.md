@@ -4,6 +4,6 @@ family: tools
 icon: git
 order: 1
 site: https://git-scm.com
-level: confident
+level: regular
 preview: true
 ---

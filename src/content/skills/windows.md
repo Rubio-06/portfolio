@@ -6,6 +6,6 @@ order: 8
 site: https://www.microsoft.com/windows
 level: confident
 context:
-  fr: 'Mon système principal.'
-  en: 'My main system.'
+  fr: 'Mon système de tous les jours.'
+  en: 'My everyday system.'
 ---
