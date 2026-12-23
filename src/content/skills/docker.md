@@ -4,7 +4,7 @@ family: hosting
 icon: docker
 order: 3
 site: https://www.docker.com
-level: basics
+level: regular
 preview: true
 context:
   fr: 'Pour tester mes projets en local et les mettre en ligne dans des conteneurs.'
