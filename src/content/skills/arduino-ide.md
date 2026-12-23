@@ -1,7 +1,7 @@
 ---
 name: Arduino IDE
-family: electronics
+family: editors
 icon: arduino
-order: 3
+order: 5
 site: https://www.arduino.cc/en/software
 ---
