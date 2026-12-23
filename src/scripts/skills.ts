@@ -148,6 +148,18 @@ export const initSkills = (signal: AbortSignal, calm: boolean) => {
     );
     if (index >= 0) link.addEventListener('click', () => open(index, link), { signal });
   }
+  // A skill named in the sentence of another one.
+  for (const link of dialog.querySelectorAll<HTMLElement>('[data-go]')) {
+    const index = buttons.findIndex(({ dataset }) => dataset['skill'] === link.dataset['go']);
+    link.addEventListener(
+      'click',
+      () => {
+        turn(index, index > current ? 1 : -1);
+        strip?.querySelector<HTMLElement>('[aria-current]')?.focus();
+      },
+      { signal },
+    );
+  }
   dialog.querySelector('[data-close]')?.addEventListener('click', close, { signal });
   dialog
     .querySelector('[data-previous]')

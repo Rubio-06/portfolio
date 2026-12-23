@@ -1,6 +1,6 @@
 ---
 import { LEVELS } from '../content.config';
-import { getSkills, hasPage, skillName, slug, type Project } from '../lib/content';
+import { getSkills, hasPage, linkSkills, skillName, slug, type Project } from '../lib/content';
 import { t, url, type Lang } from '../lib/i18n';
 import External from './External.astro';
 import Icon from './Icon.astro';
@@ -22,6 +22,13 @@ const skills = shown.map((skill) => ({
   id: skill.id,
   ...skill.data,
   name: skillName(skill, lang),
+  sentence:
+    skill.data.context &&
+    linkSkills(
+      skill.data.context[lang],
+      shown.filter(({ id }) => id !== skill.id),
+      lang,
+    ),
   projects: listed.filter(({ data }) => data.skills.includes(skill.id)),
 }));
 ---
@@ -51,7 +58,7 @@ const skills = shown.map((skill) => ({
               </div>
             </div>
             <div class="sheet-body">
-              {(skill.level || skill.since || skill.context) && (
+              {(skill.level || skill.since || skill.sentence) && (
                 <div>
                   {skill.level && (
                     <>
@@ -76,10 +83,20 @@ const skills = shown.map((skill) => ({
                       <p>{skill.since[lang]}</p>
                     </>
                   )}
-                  {skill.context && (
+                  {skill.sentence && (
                     <>
                       <h3>{ui.skill.context}</h3>
-                      <p>{skill.context[lang]}</p>
+                      <p>
+                        {skill.sentence.map((part) =>
+                          part.skill ? (
+                            <button class="link" type="button" data-go={part.skill}>
+                              {part.text}
+                            </button>
+                          ) : (
+                            part.text
+                          ),
+                        )}
+                      </p>
                     </>
                   )}
                 </div>

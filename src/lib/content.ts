@@ -57,6 +57,29 @@ export const readingMinutes = (body = ''): number =>
 export const skillName = ({ data }: Skill, lang: Lang): string =>
   lang === 'en' ? (data.nameEn ?? data.name) : data.name;
 
+/** Shorter names used in the sentences. */
+const SHORT_NAMES: Record<string, string> = { mcp: 'MCP' };
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Cuts a sentence around the names of other skills, so that each name can open its sheet. */
+export const linkSkills = (
+  text: string,
+  skills: Skill[],
+  lang: Lang,
+): { text: string; skill?: string | undefined }[] => {
+  const ids = new Map(
+    skills.map((skill) => [SHORT_NAMES[skill.id] ?? skillName(skill, lang), skill.id]),
+  );
+  if (ids.size === 0) return [{ text }];
+  // The longest names first: "Claude Code" before "Claude". Never inside a word: "Java" in "JavaScript".
+  const names = [...ids.keys()].sort((a, b) => b.length - a.length).map(escape);
+  const pattern = new RegExp(`(?<![\\p{L}\\d])(${names.join('|')})(?![\\p{L}\\d])`, 'u');
+  return text
+    .split(pattern)
+    .filter(Boolean)
+    .map((part) => ({ text: part, skill: ids.get(part) }));
+};
+
 /** Languages an entry exists in: the same file name in both folders. */
 const langsOf = async <T extends { id: string }>(
   entry: T,
